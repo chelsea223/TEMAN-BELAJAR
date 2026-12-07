@@ -181,13 +181,21 @@ body:has(#auth-section:not([style*="display: none"])) footer {
 .auth-card a:hover {
   text-decoration: underline;
 }
- /* MEMUSATKAN DASHBOARD SISWA, GURU BK, DAN ADMIN */
-#dashboard-siswa,
+/* MEMUSATKAN DASHBOARD SISWA */
+#dashboard-siswa {
+  width: 100%;
+  max-width: 900px;
+  box-sizing: border-box;
+  margin: 24px auto 45px !important;
+  padding: 20px 16px !important;
+}
+
+/* MEMUSATKAN DASHBOARD GURU BK DAN ADMIN */
 #dashboard-guru,
 #dashboard-admin {
   display: block;
-  width: 100%;
-  max-width: 1050px;
+  width: calc(100% - 32px);
+  max-width: 900px;
   box-sizing: border-box;
   margin: 24px auto 45px !important;
   padding: 20px 16px !important;
