@@ -14,7 +14,13 @@ header p{margin:8px 0 0;font-size:16px}
 nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#fff;padding:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #27304a12}
 nav button{border:0;border-radius:22px;padding:10px 16px;background:#f0efff;color:#4c438f;font-weight:bold;cursor:pointer}
 nav button.active,nav button:hover{background:var(--purple);color:#fff}
-main{max-width:1050px;margin:24px auto;padding:0 16px 45px}
+main {
+  width: 100%;
+  max-width: 760px;
+  box-sizing: border-box;
+  margin: 24px auto 45px;
+  padding: 0 16px;
+}
 .panel{display:none}.panel.active{display:block}
 .welcome,.card{background:#fff;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #28304a0d}
 .welcome{background:linear-gradient(120deg,#fff,#f2efff)}
