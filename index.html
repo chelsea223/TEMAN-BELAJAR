@@ -477,6 +477,7 @@ async function loginUser() {
 
       if (dashboardAdmin) {
         dashboardAdmin.style.display = 'block';
+      await muatRingkasanAdmin();  
       await muatDaftarSekolah();
       await muatDaftarSiswa();
       await muatDaftarGuruBK();
@@ -496,7 +497,49 @@ async function loginUser() {
 }
 
 window.loginUser = loginUser;
+async function muatRingkasanAdmin() {
+  const hasil = await Promise.all([
+    supabase
+      .from('schools')
+      .select('id', { count: 'exact', head: true }),
 
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'student'),
+
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'counselor'),
+
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .in('role', ['student', 'counselor'])
+      .eq('approval_status', 'pending')
+  ]);
+
+  const ids = [
+    'admin-total-sekolah',
+    'admin-total-siswa',
+    'admin-total-guru',
+    'admin-total-pending'
+  ];
+
+  hasil.forEach((item, index) => {
+    const elemen = document.getElementById(ids[index]);
+
+    if (!elemen) return;
+
+    if (item.error) {
+      console.error('Gagal memuat ringkasan:', item.error);
+      elemen.textContent = '-';
+    } else {
+      elemen.textContent = item.count ?? 0;
+    }
+  });
+}
 async function muatDaftarSekolah() {
   const tempat = document.getElementById('daftar-sekolah');
 
@@ -1674,6 +1717,35 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 
   <h2>🛡️ Dashboard Admin TEMAN BELAJAR</h2>
   <p>Selamat datang di halaman Admin Pusat TEMAN BELAJAR.</p>
+  <!-- RINGKASAN DASHBOARD ADMIN -->
+<div class="grid" id="ringkasan-admin">
+
+  <div class="tile">
+    <div class="emoji">🏫</div>
+    <h3>Total Sekolah</h3>
+    <h2 id="admin-total-sekolah">Memuat...</h2>
+  </div>
+
+  <div class="tile">
+    <div class="emoji">👨‍🎓</div>
+    <h3>Total Siswa</h3>
+    <h2 id="admin-total-siswa">Memuat...</h2>
+  </div>
+
+  <div class="tile">
+    <div class="emoji">👩‍🏫</div>
+    <h3>Total Guru BK</h3>
+    <h2 id="admin-total-guru">Memuat...</h2>
+  </div>
+
+  <div class="tile">
+    <div class="emoji">⏳</div>
+    <h3>Menunggu Persetujuan</h3>
+    <h2 id="admin-total-pending">Memuat...</h2>
+  </div>
+
+</div>
+<!-- AKHIR RINGKASAN DASHBOARD ADMIN -->
   <div class="card">
   <h3>🔑 Kode Undangan Guru BK</h3>
   <p>Berikan kode ini kepada Guru BK untuk mendaftar.</p>
