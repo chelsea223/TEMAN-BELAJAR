@@ -1809,74 +1809,110 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 <!-- DASHBOARD GURU BK -->
 <section id="dashboard-guru" style="display:none; padding:20px;">
 
-  <h2>👩‍🏫 Dashboard Guru BK</h2>
+  <div class="admin-layout">
 
-  <p>Selamat datang di Dashboard Guru BK TEMAN BELAJAR.</p>
+    <aside class="admin-sidebar">
+      <h3>👩‍🏫 MENU GURU BK</h3>
 
-  <div class="card">
-  <h3>👥 Data Siswa</h3>
-  <p id="jumlah-siswa">Memuat data siswa...</p>
-  <div id="daftar-siswa"></div>
-</div>
+      <button class="active" onclick="tampilkanHalamanGuru('dashboard', this)">🏠 Dashboard</button>
+      <button onclick="tampilkanHalamanGuru('siswa', this)">👥 Data Siswa</button>
+      <button onclick="tampilkanHalamanGuru('progres', this)">📈 Pemantauan Progres</button>
+      <button onclick="tampilkanHalamanGuru('kuis', this)">📊 Riwayat Hasil Kuis</button>
+      <button onclick="tampilkanHalamanGuru('tindak-lanjut', this)">🎯 Rekomendasi dan Tindak Lanjut</button>
+      <button onclick="tampilkanHalamanGuru('refleksi', this)">📝 Refleksi Siswa</button>
+      <button onclick="tampilkanHalamanGuru('pesan', this)">💬 Pesan dari Siswa</button>
+    </aside>
 
- <div class="card">
-  <h3>📈 Pemantauan Progres Siswa</h3>
-  <div id="daftar-progres-siswa">
-    <p>Memuat progres belajar siswa...</p>
-  </div>
-</div> 
-  <div class="card">
-  <h3>📊 Riwayat Hasil Kuis Siswa</h3>
-  <p>Pantau hasil kuis siswa di sekolahmu.</p>
-  <div id="daftar-riwayat-kuis-guru">
-    <p>Memuat riwayat kuis siswa...</p>
-  </div>
-</div>
-<div class="card">
-  <h3>🎯 Rekomendasi dan Tindak Lanjut Belajar</h3>
-  <p>Berikan arahan belajar sesuai kebutuhan siswa.</p>
+    <div class="admin-content">
 
-  <label for="pilih-siswa-tindak-lanjut">Pilih Siswa:</label>
-  <select id="pilih-siswa-tindak-lanjut"
-    style="display:block; width:100%; padding:10px; margin:10px 0;">
-    <option value="">Pilih siswa</option>
-  </select>
+      <div id="guru-page-dashboard" class="admin-page active">
+        <h2>👩‍🏫 Dashboard Guru BK</h2>
+        <p>Selamat datang di Dashboard Guru BK TEMAN BELAJAR.</p>
+        <p>Silakan pilih menu di sebelah kiri untuk mengelola dan memantau perkembangan siswa.</p>
+      </div>
 
-  <label for="rekomendasi-belajar">Rekomendasi Belajar:</label>
-  <textarea id="rekomendasi-belajar"
-    placeholder="Tuliskan rekomendasi belajar untuk siswa..."
-    rows="3"
-    style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+      <div id="guru-page-siswa" class="admin-page">
+        <h2>👥 Data Siswa</h2>
+        <div class="card">
+          <p id="jumlah-siswa">Memuat data siswa...</p>
+          <div id="daftar-siswa"></div>
+        </div>
+      </div>
 
-  <label for="tindak-lanjut-belajar">Tindak Lanjut:</label>
-  <textarea id="tindak-lanjut-belajar"
-    placeholder="Tuliskan langkah tindak lanjut..."
-    rows="3"
-    style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+      <div id="guru-page-progres" class="admin-page">
+        <h2>📈 Pemantauan Progres Siswa</h2>
+        <div class="card">
+          <div id="daftar-progres-siswa">
+            <p>Memuat progres belajar siswa...</p>
+          </div>
+        </div>
+      </div>
 
-  <button onclick="simpanTindakLanjutGuru()">
-    Simpan Rekomendasi
-  </button>
+      <div id="guru-page-kuis" class="admin-page">
+        <h2>📊 Riwayat Hasil Kuis Siswa</h2>
+        <div class="card">
+          <p>Pantau hasil kuis siswa di sekolahmu.</p>
+          <div id="daftar-riwayat-kuis-guru">
+            <p>Memuat riwayat kuis siswa...</p>
+          </div>
+        </div>
+      </div>
 
-  <p id="pesan-tindak-lanjut"></p>
+      <div id="guru-page-tindak-lanjut" class="admin-page">
+        <h2>🎯 Rekomendasi dan Tindak Lanjut Belajar</h2>
+        <div class="card">
+          <p>Berikan arahan belajar sesuai kebutuhan siswa.</p>
 
-  <h4>📋 Daftar Tindak Lanjut Siswa</h4>
-  <div id="daftar-tindak-lanjut">
-    <p>Belum ada tindak lanjut.</p>
-  </div>
-</div>
-  <div class="card">
-  <h3>📝 Refleksi Siswa</h3>
-  <div id="daftar-refleksi">
-    <p>Memuat refleksi siswa...</p>
-  </div>
-</div>
+          <label for="pilih-siswa-tindak-lanjut">Pilih Siswa:</label>
+          <select id="pilih-siswa-tindak-lanjut"
+            style="display:block; width:100%; padding:10px; margin:10px 0;">
+            <option value="">Pilih siswa</option>
+          </select>
 
-  <div class="card">
-   <h3>💬 Pesan dari Siswa</h3>
-<div id="daftar-pesan-siswa">
-  <p>Memuat pesan siswa...</p>
-</div> 
+          <label for="rekomendasi-belajar">Rekomendasi Belajar:</label>
+          <textarea id="rekomendasi-belajar"
+            placeholder="Tuliskan rekomendasi belajar untuk siswa..."
+            rows="3"
+            style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+
+          <label for="tindak-lanjut-belajar">Tindak Lanjut:</label>
+          <textarea id="tindak-lanjut-belajar"
+            placeholder="Tuliskan langkah tindak lanjut..."
+            rows="3"
+            style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+
+          <button onclick="simpanTindakLanjutGuru()">
+            Simpan Rekomendasi
+          </button>
+
+          <p id="pesan-tindak-lanjut"></p>
+
+          <h4>📋 Daftar Tindak Lanjut Siswa</h4>
+          <div id="daftar-tindak-lanjut">
+            <p>Belum ada tindak lanjut.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="guru-page-refleksi" class="admin-page">
+        <h2>📝 Refleksi Siswa</h2>
+        <div class="card">
+          <div id="daftar-refleksi">
+            <p>Memuat refleksi siswa...</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="guru-page-pesan" class="admin-page">
+        <h2>💬 Pesan dari Siswa</h2>
+        <div class="card">
+          <div id="daftar-pesan-siswa">
+            <p>Memuat pesan siswa...</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 
 </section>
@@ -2120,6 +2156,27 @@ function tampilkanHalamanAdmin(id, tombol) {
     });
 
   const halamanTujuan = document.getElementById('admin-page-' + id);
+
+  if (halamanTujuan) {
+    halamanTujuan.classList.add('active');
+  }
+
+  if (tombol) {
+    tombol.classList.add('active');
+  }
+}  
+function tampilkanHalamanGuru(id, tombol) {
+  document.querySelectorAll('#dashboard-guru .admin-page')
+    .forEach(halaman => {
+      halaman.classList.remove('active');
+    });
+
+  document.querySelectorAll('#dashboard-guru .admin-sidebar button')
+    .forEach(button => {
+      button.classList.remove('active');
+    });
+
+  const halamanTujuan = document.getElementById('guru-page-' + id);
 
   if (halamanTujuan) {
     halamanTujuan.classList.add('active');
