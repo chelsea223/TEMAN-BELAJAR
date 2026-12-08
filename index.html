@@ -1810,76 +1810,95 @@ window.tampilkanRefleksi = tampilkanRefleksi;
   <!-- DASHBOARD ADMIN -->
 <section id="dashboard-admin" style="display:none; padding:20px;">
 
-  <h2>🛡️ Dashboard Admin TEMAN BELAJAR</h2>
-  <p>Selamat datang di halaman Admin Pusat TEMAN BELAJAR.</p>
-  <!-- RINGKASAN DASHBOARD ADMIN -->
-<div class="grid" id="ringkasan-admin">
+  <div class="admin-layout">
 
-  <div class="tile">
-    <div class="emoji">🏫</div>
-    <h3>Total Sekolah</h3>
-    <h2 id="admin-total-sekolah">Memuat...</h2>
-  </div>
+    <aside class="admin-sidebar">
+      <h3>🛡️ MENU ADMIN</h3>
 
-  <div class="tile">
-    <div class="emoji">👨‍🎓</div>
-    <h3>Total Siswa</h3>
-    <h2 id="admin-total-siswa">Memuat...</h2>
-  </div>
+      <button class="active" onclick="tampilkanHalamanAdmin('dashboard', this)">🏠 Dashboard</button>
+      <button onclick="tampilkanHalamanAdmin('undangan', this)">🔑 Kode Undangan</button>
+      <button onclick="tampilkanHalamanAdmin('sekolah', this)">🏫 Manajemen Sekolah</button>
+      <button onclick="tampilkanHalamanAdmin('siswa', this)">🎓 Manajemen Siswa</button>
+      <button onclick="tampilkanHalamanAdmin('guru', this)">👩‍🏫 Manajemen Guru BK</button>
+    </aside>
 
-  <div class="tile">
-    <div class="emoji">👩‍🏫</div>
-    <h3>Total Guru BK</h3>
-    <h2 id="admin-total-guru">Memuat...</h2>
-  </div>
+    <div class="admin-content">
 
-  <div class="tile">
-    <div class="emoji">⏳</div>
-    <h3>Menunggu Persetujuan</h3>
-    <h2 id="admin-total-pending">Memuat...</h2>
-  </div>
+      <div id="admin-page-dashboard" class="admin-page active">
+        <h2>🛡️ Dashboard Admin TEMAN BELAJAR</h2>
+        <p>Selamat datang di halaman Admin Pusat TEMAN BELAJAR.</p>
 
-</div>
-<!-- AKHIR RINGKASAN DASHBOARD ADMIN -->
-  <div class="card">
-  <h3>🔑 Kode Undangan Guru BK</h3>
-  <p>Berikan kode ini kepada Guru BK untuk mendaftar.</p>
-  <h2 id="kode-undangan-guru">BELUM ADA KODE</h2>
-</div>
+        <div class="grid" id="ringkasan-admin">
+          <div class="tile">
+            <div class="emoji">🏫</div>
+            <h3>Total Sekolah</h3>
+            <h2 id="admin-total-sekolah">Memuat...</h2>
+          </div>
 
-  <div class="card">
-    <h3>🏫 Manajemen Sekolah</h3>
-    <p>Kelola data sekolah yang terdaftar.</p>
-    <div id="daftar-sekolah">
-      Memuat data sekolah...
-    </div>
-  </div>
+          <div class="tile">
+            <div class="emoji">👨‍🎓</div>
+            <h3>Total Siswa</h3>
+            <h2 id="admin-total-siswa">Memuat...</h2>
+          </div>
 
-  <div class="card">
-    <h3>👨‍🎓 Manajemen Siswa</h3>
-    <p>Kelola akun siswa yang terdaftar.</p>
-    <input
-  type="text"
-  id="cari-admin-siswa"
-  placeholder="Cari nama atau username siswa..."
-  oninput="window.cariAkunAdmin('cari-admin-siswa', 'daftar-admin-siswa')"    
->
-    <div id="daftar-admin-siswa">
-      Memuat data siswa...
-    </div>
-  </div>
+          <div class="tile">
+            <div class="emoji">👩‍🏫</div>
+            <h3>Total Guru BK</h3>
+            <h2 id="admin-total-guru">Memuat...</h2>
+          </div>
 
-  <div class="card">
-    <h3>👩‍🏫 Manajemen Guru BK</h3>
-    <p>Kelola akun Guru BK dan persetujuan akun.</p>
-    <input
-  type="text"
-  id="cari-admin-guru"
-  placeholder="Cari nama atau username Guru BK..."
-  oninput="window.cariAkunAdmin('cari-admin-guru', 'daftar-guru-bk')"
->
-    <div id="daftar-guru-bk">
-      Memuat data Guru BK...
+          <div class="tile">
+            <div class="emoji">⏳</div>
+            <h3>Menunggu Persetujuan</h3>
+            <h2 id="admin-total-pending">Memuat...</h2>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-page-undangan" class="admin-page">
+        <h2>🔑 Kode Undangan Guru BK</h2>
+        <div class="card">
+          <p>Berikan kode ini kepada Guru BK untuk mendaftar.</p>
+          <h2 id="kode-undangan-guru">BELUM ADA KODE</h2>
+        </div>
+      </div>
+
+      <div id="admin-page-sekolah" class="admin-page">
+        <h2>🏫 Manajemen Sekolah</h2>
+        <div class="card">
+          <p>Kelola data sekolah yang terdaftar.</p>
+          <div id="daftar-sekolah">Memuat data sekolah...</div>
+        </div>
+      </div>
+
+      <div id="admin-page-siswa" class="admin-page">
+        <h2>🎓 Manajemen Siswa</h2>
+        <div class="card">
+          <p>Kelola akun siswa yang terdaftar.</p>
+          <input
+            type="text"
+            id="cari-admin-siswa"
+            placeholder="Cari nama atau username siswa..."
+            oninput="window.cariAkunAdmin('cari-admin-siswa', 'daftar-admin-siswa')"
+          >
+          <div id="daftar-admin-siswa">Memuat data siswa...</div>
+        </div>
+      </div>
+
+      <div id="admin-page-guru" class="admin-page">
+        <h2>👩‍🏫 Manajemen Guru BK</h2>
+        <div class="card">
+          <p>Kelola akun Guru BK dan persetujuan akun.</p>
+          <input
+            type="text"
+            id="cari-admin-guru"
+            placeholder="Cari nama atau username Guru BK..."
+            oninput="window.cariAkunAdmin('cari-admin-guru', 'daftar-guru-bk')"
+          >
+          <div id="daftar-guru-bk">Memuat data Guru BK...</div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -2016,6 +2035,27 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 </main>
 <footer>TEMAN BELAJAR · Media pendukung layanan Bimbingan dan Konseling bidang belajar</footer>
 <script>
+function tampilkanHalamanAdmin(id, tombol) {
+  document.querySelectorAll('#dashboard-admin .admin-page')
+    .forEach(halaman => {
+      halaman.classList.remove('active');
+    });
+
+  document.querySelectorAll('#dashboard-admin .admin-sidebar button')
+    .forEach(button => {
+      button.classList.remove('active');
+    });
+
+  const halamanTujuan = document.getElementById('admin-page-' + id);
+
+  if (halamanTujuan) {
+    halamanTujuan.classList.add('active');
+  }
+
+  if (tombol) {
+    tombol.classList.add('active');
+  }
+}  
 function showTab(id) {
   const dashboard = document.getElementById('dashboard-siswa');
 
