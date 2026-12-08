@@ -874,7 +874,6 @@ async function muatDaftarGuruBK() {
   const tempat = document.getElementById('daftar-guru-bk');
 
   tempat.textContent = 'Memuat data Guru BK...';
-  console.log('Fungsi muatDaftarGuruBK dijalankan');
 
   const { data, error } = await supabase
     .from('profiles')
@@ -894,47 +893,97 @@ async function muatDaftarGuruBK() {
     return;
   }
 
+  const tabel = document.createElement('table');
+  tabel.style.width = '100%';
+  tabel.style.borderCollapse = 'collapse';
+
+  const kepala = document.createElement('thead');
+  kepala.innerHTML = `
+    <tr>
+      <th>Nama</th>
+      <th>Username</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  `;
+
+  const isi = document.createElement('tbody');
+
   data.forEach((guru) => {
-    const item = document.createElement('div');
-    item.className = 'card';
+    const baris = document.createElement('tr');
 
-    const nama = document.createElement('h4');
-    nama.textContent = guru.full_name || 'Nama belum tersedia';
+    [guru.full_name || '-', guru.username || '-', guru.approval_status || '-']
+      .forEach(nilai => {
+        const kolom = document.createElement('td');
+        kolom.textContent = nilai;
+        kolom.style.padding = '12px';
+        kolom.style.borderBottom = '1px solid #ddd';
+        baris.appendChild(kolom);
+      });
 
-    const username = document.createElement('p');
-    username.textContent = 'Username: ' + (guru.username || '-');
+    const kolomAksi = document.createElement('td');
+    kolomAksi.style.padding = '12px';
 
-    const status = document.createElement('p');
-    status.textContent = 'Status: ' + (guru.approval_status || '-');
     if (guru.approval_status === 'pending') {
-  const tombol = document.createElement('button');
-  tombol.textContent = 'Setujui Akun';
-  tombol.onclick = async () => {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ approval_status: 'approved' })
-      .eq('id', guru.id);
+      const setujui = document.createElement('button');
+      setujui.textContent = 'Setujui';
 
-    if (error) {
-      console.error('Detail error persetujuan Guru BK:', error);
-      alert('Gagal menyetujui akun: ' + error.message);
-      return;
+      setujui.onclick = async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ approval_status: 'approved' })
+          .eq('id', guru.id);
+
+        if (error) {
+          alert('Gagal menyetujui akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun Guru BK berhasil disetujui!');
+        await muatDaftarGuruBK();
+        await muatRingkasanAdmin();
+      };
+
+      const tolak = document.createElement('button');
+      tolak.textContent = 'Tolak';
+
+      tolak.onclick = async () => {
+        if (!confirm('Yakin ingin menolak akun Guru BK ini?')) return;
+
+        const { error } = await supabase
+          .from('profiles')
+          .update({ approval_status: 'rejected' })
+          .eq('id', guru.id);
+
+        if (error) {
+          alert('Gagal menolak akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun Guru BK berhasil ditolak.');
+        await muatDaftarGuruBK();
+        await muatRingkasanAdmin();
+      };
+
+      kolomAksi.appendChild(setujui);
+      kolomAksi.appendChild(tolak);
+    } else {
+      kolomAksi.textContent = '-';
     }
 
-    alert('Akun Guru BK berhasil disetujui!');
-    await muatDaftarGuruBK();
-  };
-
-  item.appendChild(tombol);
-}
-
-    item.appendChild(nama);
-    item.appendChild(username);
-    item.appendChild(status);
-
-    tempat.appendChild(item);
+    baris.appendChild(kolomAksi);
+    isi.appendChild(baris);
   });
-}    
+
+  tabel.appendChild(kepala);
+  tabel.appendChild(isi);
+
+  const pembungkus = document.createElement('div');
+  pembungkus.style.overflowX = 'auto';
+  pembungkus.appendChild(tabel);
+
+  tempat.appendChild(pembungkus);
+}
 let totalPoin = 0;
 let totalMisiSelesai = 0;
 let completedMissions = [false, false, false, false];
