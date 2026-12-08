@@ -1147,21 +1147,41 @@ async function tampilkanDataSiswa() {
 
   if (error) {
     console.error('Gagal mengambil data siswa:', error);
-    jumlahSiswa.textContent = 'Gagal memuat data siswa: ' + error.message;
+    jumlahSiswa.textContent = 'Gagal memuat data siswa';
+    daftarSiswa.innerHTML =
+      '<tr><td colspan="2">Data siswa gagal dimuat.</td></tr>';
     return;
   }
 
-  jumlahSiswa.textContent = 'Jumlah siswa: ' + data.length;
+  jumlahSiswa.textContent = data.length;
+
   daftarSiswa.innerHTML = '';
 
   if (pilihan) {
     pilihan.innerHTML = '<option value="">Pilih siswa</option>';
   }
 
-  data.forEach((siswa) => {
-    const item = document.createElement('p');
-    item.textContent = siswa.full_name || 'Nama belum diisi';
-    daftarSiswa.appendChild(item);
+  if (!data || data.length === 0) {
+    daftarSiswa.innerHTML =
+      '<tr><td colspan="2" style="padding:12px;">Belum ada siswa terdaftar.</td></tr>';
+    return;
+  }
+
+  data.forEach((siswa, index) => {
+    const baris = document.createElement('tr');
+    baris.style.borderBottom = '1px solid #eee';
+
+    const nomor = document.createElement('td');
+    nomor.textContent = index + 1;
+    nomor.style.padding = '12px';
+
+    const nama = document.createElement('td');
+    nama.textContent = siswa.full_name || 'Nama belum diisi';
+    nama.style.padding = '12px';
+
+    baris.appendChild(nomor);
+    baris.appendChild(nama);
+    daftarSiswa.appendChild(baris);
 
     if (pilihan) {
       const opsi = document.createElement('option');
@@ -1832,13 +1852,33 @@ window.tampilkanRefleksi = tampilkanRefleksi;
       </div>
 
       <div id="guru-page-siswa" class="admin-page">
-        <h2>👥 Data Siswa</h2>
-        <div class="card">
-          <p id="jumlah-siswa">Memuat data siswa...</p>
-          <div id="daftar-siswa"></div>
-        </div>
-      </div>
+  <h2>👥 Data Siswa</h2>
 
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Siswa</p>
+      <h2 id="jumlah-siswa" style="margin:5px 0 0;">0</h2>
+    </div>
+
+    <h3>📋 Daftar Nama Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-siswa">
+          <tr>
+            <td colspan="2" style="padding:12px;">Memuat data siswa...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
       <div id="guru-page-progres" class="admin-page">
         <h2>📈 Pemantauan Progres Siswa</h2>
         <div class="card">
