@@ -721,32 +721,57 @@ async function muatDaftarSiswa() {
 
     const status = document.createElement('p');
     status.textContent = 'Status: ' + (siswa.approval_status || '-');
-    if (siswa.approval_status === 'pending') {
-  const tombol = document.createElement('button');
-  tombol.textContent = 'Setujui Akun';
-
-  tombol.onclick = async () => {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ approval_status: 'approved' })
-      .eq('id', siswa.id);
-
-    if (error) {
-  console.error('Detail error persetujuan:', error);
-  alert('Detail error: ' + JSON.stringify(error));
-  return;
-}
-
-    alert('Akun siswa berhasil disetujui!');
-    await muatDaftarSiswa();
-  };
-
-  item.appendChild(tombol);
-}
 
     item.appendChild(nama);
     item.appendChild(username);
     item.appendChild(status);
+
+    if (siswa.approval_status === 'pending') {
+      const tombolSetujui = document.createElement('button');
+      tombolSetujui.textContent = 'Setujui';
+
+      tombolSetujui.onclick = async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ approval_status: 'approved' })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal menyetujui akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil disetujui!');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      };
+
+      const tombolTolak = document.createElement('button');
+      tombolTolak.textContent = 'Tolak';
+
+      tombolTolak.onclick = async () => {
+        const yakin = confirm('Apakah kamu yakin ingin menolak akun siswa ini?');
+
+        if (!yakin) return;
+
+        const { error } = await supabase
+          .from('profiles')
+          .update({ approval_status: 'rejected' })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal menolak akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil ditolak.');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      };
+
+      item.appendChild(tombolSetujui);
+      item.appendChild(tombolTolak);
+    }
 
     tempat.appendChild(item);
   });
