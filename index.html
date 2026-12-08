@@ -1244,92 +1244,93 @@ async function tampilkanBalasanGuruBK() {
 window.tampilkanDataSiswa = tampilkanDataSiswa;
 async function tampilkanProgresSiswa() {
   const tempat = document.getElementById('daftar-progres-siswa');
+  const jumlah = document.getElementById('jumlah-progres-siswa');
 
-  tempat.textContent = 'Memuat progres belajar siswa...';
+  tempat.innerHTML =
+    '<tr><td colspan="6">Memuat progres siswa...</td></tr>';
 
-  // Mengambil daftar siswa
   const { data: siswa, error: errorSiswa } = await supabase
     .from('profiles')
     .select('id, full_name')
     .eq('role', 'student');
 
   if (errorSiswa) {
-    tempat.textContent = 'Gagal memuat siswa: ' + errorSiswa.message;
+    tempat.innerHTML =
+      '<tr><td colspan="6">Gagal memuat siswa.</td></tr>';
     return;
   }
 
-  // Mengambil data progres siswa
   const { data: progres, error: errorProgres } = await supabase
     .from('student_progress')
     .select('student_id, total_points, missions_completed, completed_missions, updated_at');
+
   if (errorProgres) {
-    tempat.textContent = 'Gagal memuat progres: ' + errorProgres.message;
+    tempat.innerHTML =
+      '<tr><td colspan="6">Gagal memuat progres.</td></tr>';
     return;
   }
 
+  jumlah.textContent = siswa.length;
   tempat.innerHTML = '';
 
   if (!siswa || siswa.length === 0) {
-    tempat.textContent = 'Belum ada siswa terdaftar.';
+    tempat.innerHTML =
+      '<tr><td colspan="6">Belum ada siswa terdaftar.</td></tr>';
     return;
   }
 
-  siswa.forEach((anak) => {
+  const daftarMisi = [
+    'Membuat jadwal belajar harian',
+    'Membaca materi selama 20 menit',
+    'Mengerjakan kuis pembelajaran',
+    'Menulis refleksi belajar'
+  ];
+
+  siswa.forEach((anak, index) => {
     const dataProgres = progres.find(
-      (p) => p.student_id === anak.id
+      p => p.student_id === anak.id
     );
 
-    const item = document.createElement('div');
-    item.className = 'card';
+    const baris = document.createElement('tr');
+    baris.style.borderBottom = '1px solid #eee';
 
-    const nama = document.createElement('h4');
-    nama.textContent = anak.full_name || 'Nama belum diisi';
+    const nilai = [
+      index + 1,
+      anak.full_name || 'Nama belum diisi',
+      dataProgres?.total_points ?? 0,
+      dataProgres?.missions_completed ?? 0,
+      dataProgres?.updated_at
+        ? new Date(dataProgres.updated_at).toLocaleString('id-ID')
+        : 'Belum ada progres'
+    ];
 
-    const poin = document.createElement('p');
-    poin.textContent = 'Total poin: ' +
-      (dataProgres?.total_points ?? 0);
+    nilai.forEach(teks => {
+      const kolom = document.createElement('td');
+      kolom.textContent = teks;
+      kolom.style.padding = '12px';
+      baris.appendChild(kolom);
+    });
 
-    const misi = document.createElement('p');
-    misi.textContent = 'Misi selesai: ' +
-      (dataProgres?.missions_completed ?? 0);
+    const kolomMisi = document.createElement('td');
+    kolomMisi.style.padding = '12px';
 
-    const pembaruan = document.createElement('p');
-    pembaruan.textContent = dataProgres?.updated_at
-      ? 'Pembaruan terakhir: ' +
-        new Date(dataProgres.updated_at).toLocaleString('id-ID')
-      : 'Belum ada progres belajar.';
-   
-    item.appendChild(nama);
-    item.appendChild(poin);
-    item.appendChild(misi);
-    item.appendChild(pembaruan);
-     const daftarMisi = [
-  'Membuat jadwal belajar harian',
-  'Membaca materi selama 20 menit',
-  'Mengerjakan kuis pembelajaran',
-  'Menulis refleksi belajar'
-];
+    const daftarDetail = document.createElement('ul');
 
-const judulMisi = document.createElement('h5');
-judulMisi.textContent = 'Detail Misi Belajar:';
+    daftarMisi.forEach((namaMisi, i) => {
+      const selesai =
+        dataProgres?.completed_missions?.[i] ?? false;
 
-const daftarDetail = document.createElement('ul');
+      const item = document.createElement('li');
+      item.textContent =
+        (selesai ? '✅ ' : '⏳ ') + namaMisi;
 
-daftarMisi.forEach((namaMisi, index) => {
-  const status = dataProgres?.completed_missions?.[index] ?? false;
+      daftarDetail.appendChild(item);
+    });
 
-  const li = document.createElement('li');
-  li.textContent = (status ? '✅ Selesai: ' : '⏳ Belum selesai: ')
-    + namaMisi;
+    kolomMisi.appendChild(daftarDetail);
+    baris.appendChild(kolomMisi);
 
-  daftarDetail.appendChild(li);
-});
-
-item.appendChild(judulMisi);
-item.appendChild(daftarDetail);
-
-
-    tempat.appendChild(item);
+    tempat.appendChild(baris);
   });
 }
 async function tampilkanRiwayatKuisGuru() {
@@ -1879,14 +1880,38 @@ window.tampilkanRefleksi = tampilkanRefleksi;
     </div>
   </div>
 </div>
-      <div id="guru-page-progres" class="admin-page">
-        <h2>📈 Pemantauan Progres Siswa</h2>
-        <div class="card">
-          <div id="daftar-progres-siswa">
-            <p>Memuat progres belajar siswa...</p>
-          </div>
-        </div>
-      </div>
+     <div id="guru-page-progres" class="admin-page">
+  <h2>📈 Pemantauan Progres Siswa</h2>
+
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Siswa</p>
+      <h2 id="jumlah-progres-siswa" style="margin:5px 0 0;">0</h2>
+    </div>
+
+    <h3>📋 Tabel Progres Belajar Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Total Poin</th>
+            <th style="padding:12px;">Misi Selesai</th>
+            <th style="padding:12px;">Pembaruan Terakhir</th>
+            <th style="padding:12px;">Detail Misi</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-progres-siswa">
+          <tr>
+            <td colspan="6" style="padding:12px;">Memuat progres siswa...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
       <div id="guru-page-kuis" class="admin-page">
         <h2>📊 Riwayat Hasil Kuis Siswa</h2>
