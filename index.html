@@ -206,6 +206,76 @@ body:has(#auth-section:not([style*="display: none"])) footer {
   margin: 24px auto 45px !important;
   padding: 20px 16px !important;
 }
+/* TAMPILAN SIDEBAR DASHBOARD ADMIN */
+.admin-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.admin-sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: #fff;
+  padding: 15px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #26304a12;
+  position: sticky;
+  top: 15px;
+}
+
+.admin-sidebar button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 14px;
+  margin: 5px 0;
+  border-radius: 12px;
+  color: #26304a;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-sidebar button.active,
+.admin-sidebar button:hover {
+  background: #eae8ff;
+  color: #5145b5;
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-page {
+  display: none;
+}
+
+.admin-page.active {
+  display: block;
+}
+
+@media (max-width: 650px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    min-width: 0;
+    position: static;
+  }
+
+  .admin-sidebar button {
+    display: inline-block;
+    width: auto;
+    margin: 3px;
+  }
+}  
 </style>
 </head>
   <script type="module">
