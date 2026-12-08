@@ -779,28 +779,42 @@ async function muatDaftarSiswa() {
     return;
   }
 
+  const tabel = document.createElement('table');
+  tabel.style.width = '100%';
+  tabel.style.borderCollapse = 'collapse';
+
+  const kepala = document.createElement('thead');
+  kepala.innerHTML = `
+    <tr>
+      <th>Nama</th>
+      <th>Username</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  `;
+
+  const isi = document.createElement('tbody');
+
   data.forEach((siswa) => {
-    const item = document.createElement('div');
-    item.className = 'card';
+    const baris = document.createElement('tr');
 
-    const nama = document.createElement('h4');
-    nama.textContent = siswa.full_name || 'Nama belum tersedia';
+    [siswa.full_name || '-', siswa.username || '-', siswa.approval_status || '-']
+      .forEach(nilai => {
+        const kolom = document.createElement('td');
+        kolom.textContent = nilai;
+        kolom.style.padding = '12px';
+        kolom.style.borderBottom = '1px solid #ddd';
+        baris.appendChild(kolom);
+      });
 
-    const username = document.createElement('p');
-    username.textContent = 'Username: ' + (siswa.username || '-');
-
-    const status = document.createElement('p');
-    status.textContent = 'Status: ' + (siswa.approval_status || '-');
-
-    item.appendChild(nama);
-    item.appendChild(username);
-    item.appendChild(status);
+    const kolomAksi = document.createElement('td');
+    kolomAksi.style.padding = '12px';
 
     if (siswa.approval_status === 'pending') {
-      const tombolSetujui = document.createElement('button');
-      tombolSetujui.textContent = 'Setujui';
+      const setujui = document.createElement('button');
+      setujui.textContent = 'Setujui';
 
-      tombolSetujui.onclick = async () => {
+      setujui.onclick = async () => {
         const { error } = await supabase
           .from('profiles')
           .update({ approval_status: 'approved' })
@@ -816,13 +830,11 @@ async function muatDaftarSiswa() {
         await muatRingkasanAdmin();
       };
 
-      const tombolTolak = document.createElement('button');
-      tombolTolak.textContent = 'Tolak';
+      const tolak = document.createElement('button');
+      tolak.textContent = 'Tolak';
 
-      tombolTolak.onclick = async () => {
-        const yakin = confirm('Apakah kamu yakin ingin menolak akun siswa ini?');
-
-        if (!yakin) return;
+      tolak.onclick = async () => {
+        if (!confirm('Yakin ingin menolak akun siswa ini?')) return;
 
         const { error } = await supabase
           .from('profiles')
@@ -839,12 +851,24 @@ async function muatDaftarSiswa() {
         await muatRingkasanAdmin();
       };
 
-      item.appendChild(tombolSetujui);
-      item.appendChild(tombolTolak);
+      kolomAksi.appendChild(setujui);
+      kolomAksi.appendChild(tolak);
+    } else {
+      kolomAksi.textContent = '-';
     }
 
-    tempat.appendChild(item);
+    baris.appendChild(kolomAksi);
+    isi.appendChild(baris);
   });
+
+  tabel.appendChild(kepala);
+  tabel.appendChild(isi);
+
+  const pembungkus = document.createElement('div');
+  pembungkus.style.overflowX = 'auto';
+  pembungkus.appendChild(tabel);
+
+  tempat.appendChild(pembungkus);
 }
 async function muatDaftarGuruBK() {
   const tempat = document.getElementById('daftar-guru-bk');
