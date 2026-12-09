@@ -1406,6 +1406,12 @@ async function tampilkanRiwayatKuisGuru() {
 }
 async function tampilkanRefleksi() {
   const daftar = document.getElementById('daftar-refleksi');
+  const jumlah = document.getElementById('jumlah-refleksi-siswa');
+
+  if (!daftar || !jumlah) return;
+
+  daftar.innerHTML =
+    '<tr><td colspan="3">Memuat refleksi siswa...</td></tr>';
 
   const { data, error } = await supabase
     .from('reflections')
@@ -1413,21 +1419,56 @@ async function tampilkanRefleksi() {
 
   if (error) {
     console.error('Gagal mengambil refleksi:', error);
-    daftar.textContent = 'Gagal memuat refleksi: ' + error.message;
+    daftar.innerHTML =
+      '<tr><td colspan="3">Gagal memuat refleksi: ' +
+      error.message + '</td></tr>';
     return;
   }
 
+  jumlah.textContent = (data || []).length;
   daftar.innerHTML = '';
 
   if (!data || data.length === 0) {
-    daftar.textContent = 'Belum ada refleksi dari siswa.';
+    daftar.innerHTML =
+      '<tr><td colspan="3">Belum ada refleksi dari siswa.</td></tr>';
     return;
   }
 
-  data.forEach((refleksi) => {
-    const item = document.createElement('p');
-    item.textContent = refleksi.content;
-    daftar.appendChild(item);
+  const ids = [...new Set(data.map(item => item.student_id))];
+
+  const { data: siswa, error: errorSiswa } = await supabase
+    .from('profiles')
+    .select('id, full_name')
+    .in('id', ids);
+
+  if (errorSiswa) {
+    daftar.innerHTML =
+      '<tr><td colspan="3">Gagal memuat nama siswa.</td></tr>';
+    return;
+  }
+
+  data.forEach((refleksi, index) => {
+    const anak = (siswa || []).find(
+      s => s.id === refleksi.student_id
+    );
+
+    const baris = document.createElement('tr');
+    baris.style.borderBottom = '1px solid #eee';
+
+    const nilai = [
+      index + 1,
+      anak?.full_name || 'Siswa',
+      refleksi.content || '-'
+    ];
+
+    nilai.forEach(teks => {
+      const kolom = document.createElement('td');
+      kolom.textContent = teks;
+      kolom.style.padding = '12px';
+      baris.appendChild(kolom);
+    });
+
+    daftar.appendChild(baris);
   });
 }
 async function tampilkanPesanSiswa() {
@@ -2010,14 +2051,35 @@ window.tampilkanRefleksi = tampilkanRefleksi;
   </div>
 </div>
 
-      <div id="guru-page-refleksi" class="admin-page">
-        <h2>📝 Refleksi Siswa</h2>
-        <div class="card">
-          <div id="daftar-refleksi">
-            <p>Memuat refleksi siswa...</p>
-          </div>
-        </div>
-      </div>
+     <div id="guru-page-refleksi" class="admin-page">
+  <h2>📝 Refleksi Siswa</h2>
+
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Refleksi Siswa</p>
+      <h2 id="jumlah-refleksi-siswa" style="margin:5px 0 0;">0</h2>
+    </div>
+
+    <h3>📋 Daftar Refleksi Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Isi Refleksi</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-refleksi">
+          <tr>
+            <td colspan="3" style="padding:12px;">Memuat refleksi siswa...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
       <div id="guru-page-pesan" class="admin-page">
         <h2>💬 Pesan dari Siswa</h2>
