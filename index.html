@@ -2900,33 +2900,37 @@ loadReflection();
 function showTab(id) {
   const dashboard = document.getElementById('dashboard-siswa');
 
-  if (dashboard && dashboard.style.display !== 'none') {
+  // Sembunyikan semua halaman di dalam dashboard siswa
+  if (dashboard) {
     dashboard.querySelectorAll(':scope > section').forEach(section => {
       section.style.display = 'none';
     });
-
-    const halamanSiswa = dashboard.querySelector('#' + id);
-
-    if (halamanSiswa) {
-      halamanSiswa.style.display = 'block';
-    }
   }
 
+  // Sembunyikan status aktif semua halaman panel
   document.querySelectorAll('.panel').forEach(panel => {
     panel.classList.remove('active');
   });
 
+  // Tampilkan halaman yang dipilih
   const halaman = document.getElementById(id);
 
-  if (halaman && halaman.classList.contains('panel')) {
-    halaman.classList.add('active');
+  if (halaman) {
+    if (dashboard && dashboard.contains(halaman)) {
+      halaman.style.display = 'block';
+    } else if (halaman.classList.contains('panel')) {
+      halaman.classList.add('active');
+    }
   }
 
+  // Tandai tombol menu yang sedang dipilih
   document.querySelectorAll('nav button').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === id);
   });
 
-  if (id === 'riwayat-kuis') {
+  // Muat riwayat kuis jika menu dibuka
+  if (id === 'riwayat-kuis' &&
+      typeof tampilkanRiwayatKuis === 'function') {
     tampilkanRiwayatKuis();
   }
 
@@ -2935,6 +2939,11 @@ function showTab(id) {
 
 window.showTab = showTab;
 
+document.querySelectorAll('nav button').forEach(button => {
+  button.addEventListener('click', () => {
+    showTab(button.dataset.tab);
+  });
+});
 document.querySelectorAll('nav button').forEach(button => {
   button.addEventListener('click', () => showTab(button.dataset.tab));
 });  
