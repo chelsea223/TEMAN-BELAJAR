@@ -1471,113 +1471,38 @@ async function tampilkanRefleksi() {
     daftar.appendChild(baris);
   });
 }
-async function tampilkanPesanSiswa() {
-  const tempat = document.getElementById('daftar-pesan-siswa');
+<div id="guru-page-pesan" class="admin-page">
+  <h2>💬 Pesan dari Siswa</h2>
 
-  if (!tempat) {
-    console.error('Elemen daftar-pesan-siswa tidak ditemukan.');
-    return;
-  }
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Pesan Siswa</p>
+      <h2 id="jumlah-pesan-siswa" style="margin:5px 0 0;">0</h2>
+    </div>
 
-  tempat.textContent = 'Memuat pesan siswa...';
+    <h3>📋 Daftar Pesan Siswa</h3>
 
-  try {
-    const { data: pesan, error } = await supabase
-      .from('student_messages')
-      .select('id, student_id, message, created_at, status, reply, replied_at')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      tempat.textContent = 'Gagal memuat pesan: ' + error.message;
-      console.error(error);
-      return;
-    }
-
-    tempat.innerHTML = '';
-
-    if (!pesan || pesan.length === 0) {
-      tempat.textContent = 'Belum ada pesan dari siswa.';
-      return;
-    }
-
-    const ids = [...new Set(pesan.map(p => p.student_id))];
-
-    const { data: siswa, error: errorSiswa } = await supabase
-      .from('profiles')
-      .select('id, full_name')
-      .in('id', ids);
-
-    if (errorSiswa) {
-      tempat.textContent = 'Gagal memuat nama siswa: ' + errorSiswa.message;
-      return;
-    }
-
-    pesan.forEach((p) => {
-      const namaSiswa = (siswa || []).find(s => s.id === p.student_id);
-
-      const kartu = document.createElement('div');
-      kartu.className = 'card';
-
-      const nama = document.createElement('h4');
-      nama.textContent = namaSiswa?.full_name || 'Siswa';
-
-      const isi = document.createElement('p');
-      isi.textContent = p.message || '(Pesan kosong)';
-
-      const waktu = document.createElement('small');
-      waktu.textContent = new Date(p.created_at).toLocaleString('id-ID');
-
-      const status = document.createElement('p');
-      status.textContent = 'Status: ' + (p.status || 'menunggu');
-
-      const kotakBalasan = document.createElement('textarea');
-      kotakBalasan.placeholder = 'Tulis balasan untuk siswa...';
-      kotakBalasan.value = p.reply || '';
-
-      const tombolBalas = document.createElement('button');
-      tombolBalas.type = 'button';
-      tombolBalas.textContent = 'Kirim Balasan';
-
-      tombolBalas.onclick = async () => {
-        const balasan = kotakBalasan.value.trim();
-
-        if (!balasan) {
-          alert('Silakan tulis balasan terlebih dahulu.');
-          return;
-        }
-
-        tombolBalas.disabled = true;
-        tombolBalas.textContent = 'Mengirim...';
-
-        const { error: errorBalas } = await supabase.rpc(
-          'reply_to_student_message',
-          { p_message_id: p.id, p_reply: balasan }
-        );
-
-        if (errorBalas) {
-          alert('Gagal mengirim balasan: ' + errorBalas.message);
-          tombolBalas.disabled = false;
-          tombolBalas.textContent = 'Kirim Balasan';
-          return;
-        }
-
-        alert('Balasan berhasil dikirim!');
-        await tampilkanPesanSiswa();
-      };
-
-      kartu.appendChild(nama);
-      kartu.appendChild(isi);
-      kartu.appendChild(waktu);
-      kartu.appendChild(status);
-      kartu.appendChild(kotakBalasan);
-      kartu.appendChild(tombolBalas);
-      tempat.appendChild(kartu);
-    });
-  } catch (err) {
-    console.error(err);
-    tempat.textContent = 'Terjadi kesalahan: ' + (err.message || err);
-  }
-}
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Pesan</th>
+            <th style="padding:12px;">Tanggal</th>
+            <th style="padding:12px;">Status</th>
+            <th style="padding:12px;">Balasan Guru BK</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-pesan-siswa">
+          <tr>
+            <td colspan="6" style="padding:12px;">Memuat pesan siswa...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>    
 async function tampilkanTindakLanjutGuru() {
   const pilihan = document.getElementById('pilih-siswa-tindak-lanjut');
   const daftar = document.getElementById('daftar-tindak-lanjut');
@@ -2082,16 +2007,37 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 </div>
 
       <div id="guru-page-pesan" class="admin-page">
-        <h2>💬 Pesan dari Siswa</h2>
-        <div class="card">
-          <div id="daftar-pesan-siswa">
-            <p>Memuat pesan siswa...</p>
-          </div>
-        </div>
-      </div>
+  <h2>💬 Pesan dari Siswa</h2>
 
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Pesan Siswa</p>
+      <h2 id="jumlah-pesan-siswa" style="margin:5px 0 0;">0</h2>
+    </div>
+
+    <h3>📋 Daftar Pesan Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Pesan</th>
+            <th style="padding:12px;">Tanggal</th>
+            <th style="padding:12px;">Status</th>
+            <th style="padding:12px;">Balasan Guru BK</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-pesan-siswa">
+          <tr>
+            <td colspan="6" style="padding:12px;">Memuat pesan siswa...</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
+</div>
 
 </section>
   <!-- DASHBOARD ADMIN -->
