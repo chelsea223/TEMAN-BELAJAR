@@ -1335,80 +1335,75 @@ async function tampilkanProgresSiswa() {
 }
 async function tampilkanRiwayatKuisGuru() {
   const tempat = document.getElementById('daftar-riwayat-kuis-guru');
+  const jumlah = document.getElementById('jumlah-riwayat-kuis-guru');
 
-  if (!tempat) return;
+  if (!tempat || !jumlah) return;
 
-  tempat.textContent = 'Memuat riwayat kuis siswa...';
+  tempat.innerHTML =
+    '<tr><td colspan="6">Memuat riwayat kuis...</td></tr>';
 
-  // Mengambil daftar siswa dari sekolah Guru BK
   const { data: siswa, error: errorSiswa } = await supabase
     .from('profiles')
     .select('id, full_name')
     .eq('role', 'student');
 
   if (errorSiswa) {
-    tempat.textContent = 'Gagal memuat data siswa: ' + errorSiswa.message;
+    tempat.innerHTML =
+      '<tr><td colspan="6">Gagal memuat data siswa.</td></tr>';
     return;
   }
 
-  // Mengambil riwayat kuis sesuai kebijakan akses Supabase
   const { data: riwayat, error: errorKuis } = await supabase
     .from('quiz_results')
     .select('student_id, correct_answers, wrong_answers, total_questions, created_at')
     .order('created_at', { ascending: false });
 
   if (errorKuis) {
-    tempat.textContent = 'Gagal memuat riwayat kuis: ' + errorKuis.message;
+    tempat.innerHTML =
+      '<tr><td colspan="6">Gagal memuat riwayat kuis.</td></tr>';
     return;
   }
 
+  const riwayatSiswa = (riwayat || []).filter(hasil =>
+    siswa.some(anak => anak.id === hasil.student_id)
+  );
+
+  jumlah.textContent = riwayatSiswa.length;
   tempat.innerHTML = '';
 
-  if (!riwayat || riwayat.length === 0) {
-    tempat.textContent = 'Belum ada riwayat kuis dari siswa.';
+  if (riwayatSiswa.length === 0) {
+    tempat.innerHTML =
+      '<tr><td colspan="6">Belum ada riwayat kuis dari siswa.</td></tr>';
     return;
   }
 
-  riwayat.forEach((hasil) => {
+  riwayatSiswa.forEach((hasil, index) => {
     const anak = siswa.find(
-      (s) => s.id === hasil.student_id
+      s => s.id === hasil.student_id
     );
 
-    if (!anak) return;
+    const baris = document.createElement('tr');
+    baris.style.borderBottom = '1px solid #eee';
 
-    const kartu = document.createElement('div');
-    kartu.className = 'card';
+    const nilai = [
+      index + 1,
+      anak?.full_name || 'Nama belum diisi',
+      hasil.correct_answers + '/' + hasil.total_questions,
+      hasil.correct_answers,
+      hasil.wrong_answers,
+      new Date(hasil.created_at).toLocaleString('id-ID')
+    ];
 
-    const nama = document.createElement('h4');
-    nama.textContent = anak.full_name || 'Nama belum diisi';
+    nilai.forEach(teks => {
+      const kolom = document.createElement('td');
+      kolom.textContent = teks;
+      kolom.style.padding = '12px';
+      baris.appendChild(kolom);
+    });
 
-    const nilai = document.createElement('p');
-    nilai.textContent = 'Nilai: ' +
-      hasil.correct_answers + '/' + hasil.total_questions;
-
-    const benar = document.createElement('p');
-    benar.textContent = 'Jawaban benar: ' + hasil.correct_answers;
-
-    const salah = document.createElement('p');
-    salah.textContent = 'Jawaban salah: ' + hasil.wrong_answers;
-
-    const tanggal = document.createElement('p');
-    tanggal.textContent = 'Tanggal: ' +
-      new Date(hasil.created_at).toLocaleString('id-ID');
-
-    kartu.appendChild(nama);
-    kartu.appendChild(nilai);
-    kartu.appendChild(benar);
-    kartu.appendChild(salah);
-    kartu.appendChild(tanggal);
-
-    tempat.appendChild(kartu);
+    tempat.appendChild(baris);
   });
-
-  if (!tempat.children.length) {
-    tempat.textContent = 'Belum ada riwayat kuis dari siswa.';
-  }
-}    
+}
 async function tampilkanRefleksi() {
   const daftar = document.getElementById('daftar-refleksi');
 
@@ -1914,14 +1909,37 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 </div>
 
       <div id="guru-page-kuis" class="admin-page">
-        <h2>📊 Riwayat Hasil Kuis Siswa</h2>
-        <div class="card">
-          <p>Pantau hasil kuis siswa di sekolahmu.</p>
-          <div id="daftar-riwayat-kuis-guru">
-            <p>Memuat riwayat kuis siswa...</p>
-          </div>
-        </div>
-      </div>
+  <h2>📊 Riwayat Hasil Kuis Siswa</h2>
+
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Riwayat Kuis</p>
+      <h2 id="jumlah-riwayat-kuis-guru" style="margin:5px 0 0;">0</h2>
+    </div>
+
+    <h3>📋 Daftar Hasil Kuis Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Nilai</th>
+            <th style="padding:12px;">Benar</th>
+            <th style="padding:12px;">Salah</th>
+            <th style="padding:12px;">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-riwayat-kuis-guru">
+          <tr>
+            <td colspan="6" style="padding:12px;">Memuat riwayat kuis...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
       <div id="guru-page-tindak-lanjut" class="admin-page">
         <h2>🎯 Rekomendasi dan Tindak Lanjut Belajar</h2>
