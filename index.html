@@ -1256,6 +1256,74 @@ async function muatProgresSiswa() {
 }
 
 window.simpanRefleksi = simpanRefleksi;
+async function simpanKontrak() {
+  const target = document.getElementById('target-kontrak').value.trim();
+  const tugas = document.getElementById('tugas-kontrak').value.trim();
+  const batas = document.getElementById('batas-kontrak').value;
+  const kendala = document.getElementById('kendala-kontrak').value.trim();
+  const solusi = document.getElementById('solusi-kontrak').value.trim();
+  const setuju = document.getElementById('setuju-kontrak').checked;
+  const pesan = document.getElementById('pesan-kontrak');
+
+  if (!target || !tugas || !batas || !kendala || !solusi) {
+    pesan.textContent = 'Mohon lengkapi semua bagian kontrak.';
+    return;
+  }
+
+  if (!setuju) {
+    pesan.textContent = 'Silakan centang persetujuan kontrak terlebih dahulu.';
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    pesan.textContent = 'Silakan login kembali.';
+    return;
+  }
+
+  const { data: profil, error: profilError } = await supabase
+    .from('profiles')
+    .select('school_id')
+    .eq('id', user.id)
+    .single();
+
+  if (profilError || !profil) {
+    pesan.textContent = 'Data profil siswa tidak ditemukan.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('student_contracts')
+    .insert({
+      student_id: user.id,
+      school_id: profil.school_id,
+      target_belajar: target,
+      tugas_belajar: tugas,
+      batas_waktu: batas,
+      kendala: kendala,
+      solusi_kendala: solusi,
+      status: 'menunggu'
+    });
+
+  if (error) {
+    console.error('Gagal menyimpan kontrak:', error);
+    pesan.textContent = 'Kontrak gagal disimpan: ' + error.message;
+    return;
+  }
+
+  pesan.textContent = 'Kontrak berhasil disimpan! Menunggu pemeriksaan Guru BK.';
+
+  document.getElementById('target-kontrak').value = '';
+  document.getElementById('tugas-kontrak').value = '';
+  document.getElementById('batas-kontrak').value = '';
+  document.getElementById('kendala-kontrak').value = '';
+  document.getElementById('solusi-kontrak').value = '';
+  document.getElementById('setuju-kontrak').checked = false;
+}
+
+window.simpanKontrak = simpanKontrak;    
 async function tampilkanDataSiswa() {
   const jumlahSiswa = document.getElementById('jumlah-siswa');
   const daftarSiswa = document.getElementById('daftar-siswa');
@@ -1983,7 +2051,43 @@ window.tampilkanRefleksi = tampilkanRefleksi;
       <p id="persentase-progres">0% selesai</p>
     </div>
   </section>
+  <!-- KONTRAK BELAJAR -->
+<section id="kontrak" style="display:none;">
+  <div class="card">
+    <h3>📝 Kontrak Belajar</h3>
+    <p>Buat kesepakatan belajar sebagai bentuk komitmen untuk mencapai targetmu.</p>
 
+    <label>Target belajar yang ingin dicapai</label>
+    <textarea id="target-kontrak" rows="3"
+      placeholder="Contoh: Saya ingin lebih disiplin mengatur waktu belajar."></textarea>
+
+    <label>Tugas belajar yang akan dilakukan</label>
+    <textarea id="tugas-kontrak" rows="3"
+      placeholder="Tuliskan tugas atau kegiatan belajar yang akan dilakukan."></textarea>
+
+    <label>Batas waktu penyelesaian</label>
+    <input type="date" id="batas-kontrak">
+
+    <label>Kendala yang mungkin dihadapi</label>
+    <textarea id="kendala-kontrak" rows="2"
+      placeholder="Tuliskan kendala yang mungkin kamu hadapi."></textarea>
+
+    <label>Solusi untuk mengatasi kendala</label>
+    <textarea id="solusi-kontrak" rows="2"
+      placeholder="Tuliskan cara mengatasinya."></textarea>
+
+    <div style="margin-top:15px;">
+      <label>
+        <input type="checkbox" id="setuju-kontrak">
+        Saya bersedia menjalankan kontrak belajar ini dengan jujur dan bertanggung jawab.
+      </label>
+    </div>
+
+    <button onclick="simpanKontrak()">Buat Kontrak Belajar</button>
+
+    <p id="pesan-kontrak"></p>
+  </div>
+</section>
   <!-- REFLEKSI -->
   <section id="refleksi" style="display:none;">
     <div class="card">
@@ -2346,13 +2450,14 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 </section>
 <!-- AKHIR DASHBOARD ADMIN -->
 <nav>
-  <button class="active" data-tab="beranda">Beranda</button>
+  <button class="active" data-tab="beranda">🏠 Beranda</button>
   <button data-tab="misi">🎯 Misi Belajar</button>
-  <button data-tab="materi">Materi</button>
-  <button data-tab="kuis">Kuis</button>
+  <button data-tab="kontrak">📝 Kontrak Belajar</button>
+  <button data-tab="materi">📖 Materi</button>
+  <button data-tab="kuis">📝 Kuis</button>
   <button data-tab="riwayat-kuis">📊 Riwayat Kuis</button>
-  <button data-tab="refleksi">Refleksi</button>
-  <button data-tab="gurubk">Hubungi Guru BK</button>
+  <button data-tab="refleksi">💭 Refleksi</button>
+  <button data-tab="gurubk">💬 Hubungi Guru BK</button>
 </nav>
 <main>
 <section id="beranda" class="panel active">
@@ -2518,38 +2623,7 @@ function tampilkanHalamanGuru(id, tombol) {
     tombol.classList.add('active');
   }
 }  
-function showTab(id) {
-  const dashboard = document.getElementById('dashboard-siswa');
 
-  if (dashboard && dashboard.style.display !== 'none') {
-    dashboard.querySelectorAll(':scope > section').forEach(section => {
-      section.style.display = 'none';
-    });
-
-    const halamanSiswa = dashboard.querySelector('#' + id);
-
-    if (halamanSiswa) {
-      halamanSiswa.style.display = 'block';
-    }
-  }
-
-  document.querySelectorAll('.panel').forEach(panel => {
-    panel.classList.remove('active');
-  });
-
-  const halaman = document.getElementById(id);
-
-  if (halaman && halaman.classList.contains('panel')) {
-    halaman.classList.add('active');
-  }
-
-  document.querySelectorAll('nav button').forEach(button => {
-    button.classList.toggle('active', button.dataset.tab === id);
-  });
-  if (id === 'riwayat-kuis') {
-  tampilkanRiwayatKuis();
-}
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 async function tampilkanRiwayatKuis() {
@@ -2823,6 +2897,47 @@ status.textContent = '2. Akun ditemukan, sedang memeriksa profil...';
 
 window.kirimPesanLangsung = kirimPesanLangsung;
 loadReflection();
+function showTab(id) {
+  const dashboard = document.getElementById('dashboard-siswa');
+
+  if (dashboard && dashboard.style.display !== 'none') {
+    dashboard.querySelectorAll(':scope > section').forEach(section => {
+      section.style.display = 'none';
+    });
+
+    const halamanSiswa = dashboard.querySelector('#' + id);
+
+    if (halamanSiswa) {
+      halamanSiswa.style.display = 'block';
+    }
+  }
+
+  document.querySelectorAll('.panel').forEach(panel => {
+    panel.classList.remove('active');
+  });
+
+  const halaman = document.getElementById(id);
+
+  if (halaman && halaman.classList.contains('panel')) {
+    halaman.classList.add('active');
+  }
+
+  document.querySelectorAll('nav button').forEach(button => {
+    button.classList.toggle('active', button.dataset.tab === id);
+  });
+
+  if (id === 'riwayat-kuis') {
+    tampilkanRiwayatKuis();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.showTab = showTab;
+
+document.querySelectorAll('nav button').forEach(button => {
+  button.addEventListener('click', () => showTab(button.dataset.tab));
+});  
 </script>
 </body>
 </html>
