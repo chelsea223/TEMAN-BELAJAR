@@ -275,6 +275,127 @@ body:has(#auth-section:not([style*="display: none"])) footer {
     width: auto;
     margin: 3px;
   }
+}
+/* MEMPERINDAH DASHBOARD GURU BK */
+#dashboard-guru {
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  margin: 28px auto 45px !important;
+  padding: 20px !important;
+}
+
+#dashboard-guru .admin-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* SIDEBAR GURU BK */
+#dashboard-guru .admin-sidebar {
+  width: 250px;
+  min-width: 250px;
+  padding: 20px 15px;
+  background: linear-gradient(160deg, #ffffff, #f1eeff);
+  border: 1px solid #e7e2ff;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(80, 65, 150, 0.09);
+}
+
+#dashboard-guru .admin-sidebar h3 {
+  color: #6558d3;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+#dashboard-guru .admin-sidebar button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 13px 12px;
+  margin: 7px 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #514b70;
+  font-size: 14px;
+  font-weight: bold;
+  transition: 0.2s ease;
+}
+
+#dashboard-guru .admin-sidebar button:hover,
+#dashboard-guru .admin-sidebar button.active {
+  background: linear-gradient(120deg, #6558d3, #987de5);
+  color: white;
+  box-shadow: 0 4px 10px rgba(101, 88, 211, 0.18);
+}
+
+/* AREA KONTEN */
+#dashboard-guru .admin-content {
+  flex: 1;
+  min-width: 0;
+}
+
+#dashboard-guru .admin-content > .admin-page > h2 {
+  color: #5145b5;
+  margin-bottom: 10px;
+}
+
+#dashboard-guru .admin-content .card {
+  border: 1px solid #eeebfa;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgba(80, 65, 150, 0.07);
+}
+
+/* TABEL GURU BK */
+#dashboard-guru table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+#dashboard-guru table th {
+  background: #eeeaff;
+  color: #5145b5;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#dashboard-guru table th,
+#dashboard-guru table td {
+  padding: 13px;
+  border-bottom: 1px solid #eeeef5;
+}
+
+#dashboard-guru table tbody tr:nth-child(even) {
+  background: #faf9ff;
+}
+
+/* TAMPILAN HP */
+@media (max-width: 650px) {
+  #dashboard-guru {
+    width: 100%;
+    padding: 12px !important;
+  }
+
+  #dashboard-guru .admin-layout {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  #dashboard-guru .admin-sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #dashboard-guru .admin-sidebar button {
+    display: inline-block;
+    width: auto;
+    margin: 4px 2px;
+  }
+
+  #dashboard-guru .admin-content {
+    width: 100%;
+  }
 }  
 </style>
 </head>
