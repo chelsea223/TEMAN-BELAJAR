@@ -1608,6 +1608,12 @@ async function simpanTindakLanjutGuru() {
 window.simpanTindakLanjutGuru = simpanTindakLanjutGuru;
 async function muatDaftarTindakLanjut() {
   const daftar = document.getElementById('daftar-tindak-lanjut');
+  const jumlah = document.getElementById('jumlah-tindak-lanjut');
+
+  if (!daftar || !jumlah) return;
+
+  daftar.innerHTML =
+    '<tr><td colspan="6">Memuat data...</td></tr>';
 
   const { data, error } = await supabase
     .from('learning_followups')
@@ -1615,14 +1621,18 @@ async function muatDaftarTindakLanjut() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    daftar.textContent = 'Gagal memuat tindak lanjut: ' + error.message;
+    daftar.innerHTML =
+      '<tr><td colspan="6">Gagal memuat tindak lanjut: ' +
+      error.message + '</td></tr>';
     return;
   }
 
+  jumlah.textContent = (data || []).length;
   daftar.innerHTML = '';
 
   if (!data || data.length === 0) {
-    daftar.textContent = 'Belum ada tindak lanjut.';
+    daftar.innerHTML =
+      '<tr><td colspan="6">Belum ada tindak lanjut.</td></tr>';
     return;
   }
 
@@ -1634,40 +1644,38 @@ async function muatDaftarTindakLanjut() {
     .in('id', ids);
 
   if (errorSiswa) {
-    daftar.textContent = 'Gagal memuat nama siswa: ' + errorSiswa.message;
+    daftar.innerHTML =
+      '<tr><td colspan="6">Gagal memuat nama siswa.</td></tr>';
     return;
   }
 
-  data.forEach((item) => {
-    const anak = (siswa || []).find(s => s.id === item.student_id);
+  data.forEach((item, index) => {
+    const anak = (siswa || []).find(
+      s => s.id === item.student_id
+    );
 
-    const kartu = document.createElement('div');
-    kartu.className = 'card';
+    const baris = document.createElement('tr');
+    baris.style.borderBottom = '1px solid #eee';
 
-    const nama = document.createElement('h4');
-    nama.textContent = anak?.full_name || 'Siswa';
+    const nilai = [
+      index + 1,
+      anak?.full_name || 'Siswa',
+      item.recommendation || '-',
+      item.follow_up || '-',
+      item.status || 'Belum ditentukan',
+      new Date(item.created_at).toLocaleString('id-ID')
+    ];
 
-    const rekomendasi = document.createElement('p');
-    rekomendasi.textContent = 'Rekomendasi: ' + item.recommendation;
+    nilai.forEach(teks => {
+      const kolom = document.createElement('td');
+      kolom.textContent = teks;
+      kolom.style.padding = '12px';
+      baris.appendChild(kolom);
+    });
 
-    const tindakLanjut = document.createElement('p');
-    tindakLanjut.textContent = 'Tindak lanjut: ' + item.follow_up;
-
-    const status = document.createElement('p');
-    status.textContent = 'Status: ' + item.status;
-
-    const tanggal = document.createElement('small');
-    tanggal.textContent = new Date(item.created_at).toLocaleString('id-ID');
-
-    kartu.appendChild(nama);
-    kartu.appendChild(rekomendasi);
-    kartu.appendChild(tindakLanjut);
-    kartu.appendChild(status);
-    kartu.appendChild(tanggal);
-
-    daftar.appendChild(kartu);
+    daftar.appendChild(baris);
   });
-}    
+}
 window.tampilkanRefleksi = tampilkanRefleksi;    
 </script>
 <body>
@@ -1942,40 +1950,65 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 </div>
 
       <div id="guru-page-tindak-lanjut" class="admin-page">
-        <h2>🎯 Rekomendasi dan Tindak Lanjut Belajar</h2>
-        <div class="card">
-          <p>Berikan arahan belajar sesuai kebutuhan siswa.</p>
+  <h2>🎯 Rekomendasi dan Tindak Lanjut</h2>
 
-          <label for="pilih-siswa-tindak-lanjut">Pilih Siswa:</label>
-          <select id="pilih-siswa-tindak-lanjut"
-            style="display:block; width:100%; padding:10px; margin:10px 0;">
-            <option value="">Pilih siswa</option>
-          </select>
+  <div class="card">
+    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
+      <p style="margin:0; color:#5145b5;">Jumlah Tindak Lanjut</p>
+      <h2 id="jumlah-tindak-lanjut" style="margin:5px 0 0;">0</h2>
+    </div>
 
-          <label for="rekomendasi-belajar">Rekomendasi Belajar:</label>
-          <textarea id="rekomendasi-belajar"
-            placeholder="Tuliskan rekomendasi belajar untuk siswa..."
-            rows="3"
-            style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+    <h3>📝 Buat Rekomendasi Belajar</h3>
 
-          <label for="tindak-lanjut-belajar">Tindak Lanjut:</label>
-          <textarea id="tindak-lanjut-belajar"
-            placeholder="Tuliskan langkah tindak lanjut..."
-            rows="3"
-            style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
+    <label for="pilih-siswa-tindak-lanjut">Pilih Siswa:</label>
+    <select id="pilih-siswa-tindak-lanjut"
+      style="display:block; width:100%; padding:10px; margin:10px 0;">
+      <option value="">Pilih siswa</option>
+    </select>
 
-          <button onclick="simpanTindakLanjutGuru()">
-            Simpan Rekomendasi
-          </button>
+    <label for="rekomendasi-belajar">Rekomendasi Belajar:</label>
+    <textarea id="rekomendasi-belajar"
+      placeholder="Tuliskan rekomendasi belajar untuk siswa..."
+      rows="3"
+      style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
 
-          <p id="pesan-tindak-lanjut"></p>
+    <label for="tindak-lanjut-belajar">Tindak Lanjut:</label>
+    <textarea id="tindak-lanjut-belajar"
+      placeholder="Tuliskan langkah tindak lanjut..."
+      rows="3"
+      style="display:block; width:100%; padding:10px; box-sizing:border-box; margin:10px 0;"></textarea>
 
-          <h4>📋 Daftar Tindak Lanjut Siswa</h4>
-          <div id="daftar-tindak-lanjut">
-            <p>Belum ada tindak lanjut.</p>
-          </div>
-        </div>
-      </div>
+    <button onclick="simpanTindakLanjutGuru()">
+      Simpan Rekomendasi
+    </button>
+
+    <p id="pesan-tindak-lanjut"></p>
+
+    <hr style="margin:25px 0;">
+
+    <h3>📋 Riwayat Rekomendasi Siswa</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Rekomendasi</th>
+            <th style="padding:12px;">Tindak Lanjut</th>
+            <th style="padding:12px;">Status</th>
+            <th style="padding:12px;">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-tindak-lanjut">
+          <tr>
+            <td colspan="6" style="padding:12px;">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
       <div id="guru-page-refleksi" class="admin-page">
         <h2>📝 Refleksi Siswa</h2>
