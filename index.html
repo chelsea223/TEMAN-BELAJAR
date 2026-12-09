@@ -1471,38 +1471,125 @@ async function tampilkanRefleksi() {
     daftar.appendChild(baris);
   });
 }
-<div id="guru-page-pesan" class="admin-page">
-  <h2>💬 Pesan dari Siswa</h2>
+async function tampilkanPesanSiswa() {
+  const tempat = document.getElementById('daftar-pesan-siswa');
+  const jumlah = document.getElementById('jumlah-pesan-siswa');
 
-  <div class="card">
-    <div style="background:#eeeaff; padding:18px; border-radius:12px; margin-bottom:20px;">
-      <p style="margin:0; color:#5145b5;">Jumlah Pesan Siswa</p>
-      <h2 id="jumlah-pesan-siswa" style="margin:5px 0 0;">0</h2>
-    </div>
+  if (!tempat || !jumlah) return;
 
-    <h3>📋 Daftar Pesan Siswa</h3>
+  tempat.innerHTML =
+    '<tr><td colspan="6">Memuat pesan siswa...</td></tr>';
 
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; text-align:left;">
-        <thead>
-          <tr style="background:#f0efff;">
-            <th style="padding:12px;">No.</th>
-            <th style="padding:12px;">Nama Siswa</th>
-            <th style="padding:12px;">Pesan</th>
-            <th style="padding:12px;">Tanggal</th>
-            <th style="padding:12px;">Status</th>
-            <th style="padding:12px;">Balasan Guru BK</th>
-          </tr>
-        </thead>
-        <tbody id="daftar-pesan-siswa">
-          <tr>
-            <td colspan="6" style="padding:12px;">Memuat pesan siswa...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>    
+  try {
+    const { data: pesan, error } = await supabase
+      .from('student_messages')
+      .select('id, student_id, message, created_at, status, reply, replied_at')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      tempat.innerHTML =
+        '<tr><td colspan="6">Gagal memuat pesan: ' +
+        error.message + '</td></tr>';
+      return;
+    }
+
+    jumlah.textContent = (pesan || []).length;
+    tempat.innerHTML = '';
+
+    if (!pesan || pesan.length === 0) {
+      tempat.innerHTML =
+        '<tr><td colspan="6">Belum ada pesan dari siswa.</td></tr>';
+      return;
+    }
+
+    const ids = [...new Set(pesan.map(p => p.student_id))];
+
+    const { data: siswa, error: errorSiswa } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', ids);
+
+    if (errorSiswa) {
+      tempat.innerHTML =
+        '<tr><td colspan="6">Gagal memuat nama siswa.</td></tr>';
+      return;
+    }
+
+    pesan.forEach((p, index) => {
+      const anak = (siswa || []).find(s => s.id === p.student_id);
+      const baris = document.createElement('tr');
+      baris.style.borderBottom = '1px solid #eee';
+
+      const nilai = [
+        index + 1,
+        anak?.full_name || 'Siswa',
+        p.message || '-',
+        new Date(p.created_at).toLocaleString('id-ID'),
+        p.status || 'menunggu'
+      ];
+
+      nilai.forEach(teks => {
+        const kolom = document.createElement('td');
+        kolom.textContent = teks;
+        kolom.style.padding = '12px';
+        baris.appendChild(kolom);
+      });
+
+      const kolomBalasan = document.createElement('td');
+      kolomBalasan.style.padding = '12px';
+
+      const kotak = document.createElement('textarea');
+      kotak.placeholder = 'Tulis balasan...';
+      kotak.value = p.reply || '';
+      kotak.rows = 3;
+      kotak.style.width = '180px';
+      kotak.style.display = 'block';
+      kotak.style.marginBottom = '8px';
+
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.textContent = 'Kirim Balasan';
+
+      tombol.onclick = async () => {
+        const balasan = kotak.value.trim();
+
+        if (!balasan) {
+          alert('Silakan tulis balasan terlebih dahulu.');
+          return;
+        }
+
+        tombol.disabled = true;
+        tombol.textContent = 'Mengirim...';
+
+        const { error: errorBalas } = await supabase.rpc(
+          'reply_to_student_message',
+          { p_message_id: p.id, p_reply: balasan }
+        );
+
+        if (errorBalas) {
+          alert('Gagal mengirim balasan: ' + errorBalas.message);
+          tombol.disabled = false;
+          tombol.textContent = 'Kirim Balasan';
+          return;
+        }
+
+        alert('Balasan berhasil dikirim!');
+        await tampilkanPesanSiswa();
+      };
+
+      kolomBalasan.appendChild(kotak);
+      kolomBalasan.appendChild(tombol);
+      baris.appendChild(kolomBalasan);
+      tempat.appendChild(baris);
+    });
+
+  } catch (err) {
+    console.error(err);
+    tempat.innerHTML =
+      '<tr><td colspan="6">Terjadi kesalahan: ' +
+      (err.message || err) + '</td></tr>';
+  }
+}
 async function tampilkanTindakLanjutGuru() {
   const pilihan = document.getElementById('pilih-siswa-tindak-lanjut');
   const daftar = document.getElementById('daftar-tindak-lanjut');
