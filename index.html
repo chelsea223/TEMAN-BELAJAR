@@ -3062,33 +3062,97 @@ async function tampilkanKontrakSiswa() {
     (siswa || []).forEach(item => {
       namaSiswa[item.id] = item.full_name;
     });
+tempat.innerHTML = '';
 
-    tempat.innerHTML = '';
+kontrak.forEach((item, index) => {
+  const baris = document.createElement('tr');
 
-    kontrak.forEach((item, index) => {
-      const baris = document.createElement('tr');
+  const nilai = [
+    index + 1,
+    namaSiswa[item.student_id] || 'Siswa',
+    item.target_belajar,
+    item.tugas_belajar,
+    item.batas_waktu,
+    item.kendala,
+    item.solusi_kendala
+  ];
 
-      const nilai = [
-        index + 1,
-        namaSiswa[item.student_id] || 'Siswa',
-        item.target_belajar,
-        item.tugas_belajar,
-        item.batas_waktu,
-        item.kendala,
-        item.solusi_kendala,
-        item.status,
-        item.catatan_guru || '-'
-      ];
+  nilai.forEach(teks => {
+    const sel = document.createElement('td');
+    sel.style.padding = '12px';
+    sel.textContent = teks || '-';
+    baris.appendChild(sel);
+  });
 
-      nilai.forEach(teks => {
-        const sel = document.createElement('td');
-        sel.style.padding = '12px';
-        sel.textContent = teks || '-';
-        baris.appendChild(sel);
-      });
+  // Kolom status
+  const selStatus = document.createElement('td');
+  selStatus.style.padding = '12px';
 
-      tempat.appendChild(baris);
-    });
+  const pilihStatus = document.createElement('select');
+  pilihStatus.style.padding = '8px';
+
+  const pilihanStatus = [
+    ['menunggu', 'Menunggu'],
+    ['disetujui', 'Disetujui'],
+    ['perlu_perbaikan', 'Perlu Perbaikan']
+  ];
+
+  pilihanStatus.forEach(([nilai, label]) => {
+    const opsi = document.createElement('option');
+    opsi.value = nilai;
+    opsi.textContent = label;
+    pilihStatus.appendChild(opsi);
+  });
+
+  pilihStatus.value = item.status || 'menunggu';
+  selStatus.appendChild(pilihStatus);
+  baris.appendChild(selStatus);
+
+  // Kolom catatan Guru BK
+  const selCatatan = document.createElement('td');
+  selCatatan.style.padding = '12px';
+
+  const inputCatatan = document.createElement('textarea');
+  inputCatatan.rows = 3;
+  inputCatatan.placeholder = 'Tulis catatan Guru BK...';
+  inputCatatan.value = item.catatan_guru || '';
+  inputCatatan.style.width = '180px';
+  inputCatatan.style.padding = '8px';
+
+  const tombolSimpan = document.createElement('button');
+  tombolSimpan.textContent = 'Simpan Pemeriksaan';
+
+  tombolSimpan.addEventListener('click', async () => {
+    tombolSimpan.disabled = true;
+    tombolSimpan.textContent = 'Menyimpan...';
+
+    const { error } = await supabase
+      .from('student_contracts')
+      .update({
+        status: pilihStatus.value,
+        catatan_guru: inputCatatan.value
+      })
+      .eq('id', item.id);
+
+    if (error) {
+      alert('Gagal menyimpan: ' + error.message);
+    } else {
+      item.status = pilihStatus.value;
+      item.catatan_guru = inputCatatan.value;
+      alert('Status dan catatan Guru BK berhasil disimpan!');
+    }
+
+    tombolSimpan.disabled = false;
+    tombolSimpan.textContent = 'Simpan Pemeriksaan';
+  });
+
+  selCatatan.appendChild(inputCatatan);
+  selCatatan.appendChild(document.createElement('br'));
+  selCatatan.appendChild(tombolSimpan);
+  baris.appendChild(selCatatan);
+
+  tempat.appendChild(baris);
+});
 
   } catch (error) {
     console.error('Gagal memuat kontrak:', error);
