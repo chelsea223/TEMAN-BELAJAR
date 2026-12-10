@@ -2898,43 +2898,48 @@ loadReflection();
 function showTab(id) {
   const dashboard = document.getElementById('dashboard-siswa');
 
-  // Sembunyikan semua halaman di dalam dashboard siswa
+  // Sembunyikan semua halaman dashboard siswa
   if (dashboard) {
     dashboard.querySelectorAll(':scope > section').forEach(section => {
       section.style.display = 'none';
     });
   }
 
-  // Sembunyikan status aktif semua halaman panel
-  document.querySelectorAll('.panel').forEach(panel => {
+  // Sembunyikan semua halaman panel
+  document.querySelectorAll('main > .panel').forEach(panel => {
     panel.classList.remove('active');
   });
 
-  // Tampilkan halaman yang dipilih
-  const halaman = document.getElementById(id);
+  // Cari halaman di dalam dashboard siswa terlebih dahulu
+  let halaman = dashboard
+    ? dashboard.querySelector(':scope > section#' + id)
+    : null;
 
+  // Jika tidak ditemukan, cari di dalam main
+  if (!halaman) {
+    halaman = document.querySelector('main > #' + id);
+  }
+
+  // Tampilkan halaman yang dipilih
   if (halaman) {
     if (dashboard && dashboard.contains(halaman)) {
       halaman.style.display = 'block';
-    } else if (halaman.classList.contains('panel')) {
+    } else {
       halaman.classList.add('active');
     }
   }
 
-  // Tandai tombol menu yang sedang dipilih
+  // Tandai tombol menu aktif
   document.querySelectorAll('nav button').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === id);
   });
 
-  // Muat riwayat kuis jika menu dibuka
-  if (id === 'riwayat-kuis' &&
-      typeof tampilkanRiwayatKuis === 'function') {
+  if (id === 'riwayat-kuis') {
     tampilkanRiwayatKuis();
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 window.showTab = showTab;
 
 document.querySelectorAll('nav button').forEach(button => {
