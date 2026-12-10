@@ -2622,9 +2622,7 @@ function tampilkanHalamanGuru(id, tombol) {
   if (tombol) {
     tombol.classList.add('active');
   }
-}  
-
-}
+} 
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 async function tampilkanRiwayatKuis() {
   const tempat = document.getElementById('daftar-riwayat-kuis');
