@@ -2656,6 +2656,10 @@ function tampilkanHalamanGuru(id, tombol) {
   if (tombol) {
     tombol.classList.add('active');
   }
+  if (id === 'kontrak' &&
+    typeof tampilkanKontrakSiswa === 'function') {
+  tampilkanKontrakSiswa();
+}
 } 
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 async function tampilkanRiwayatKuis() {
@@ -3000,7 +3004,101 @@ async function simpanKontrak() {
   }
 }
 
-window.simpanKontrak = simpanKontrak;  
+window.simpanKontrak = simpanKontrak; 
+async function tampilkanKontrakSiswa() {
+  const tempat = document.getElementById('daftar-kontrak-siswa');
+
+  if (!tempat) return;
+
+  tempat.innerHTML = `
+    <tr><td colspan="9">Memuat data kontrak siswa...</td></tr>
+  `;
+
+  const supabase = window.supabaseClient;
+
+  try {
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error('Akun Guru BK tidak ditemukan.');
+    }
+
+    const { data: profil, error: profilError } = await supabase
+      .from('profiles')
+      .select('school_id, role')
+      .eq('id', user.id)
+      .single();
+
+    if (profilError || !profil || profil.role !== 'counselor') {
+      throw new Error('Profil Guru BK tidak ditemukan.');
+    }
+
+    const { data: kontrak, error } = await supabase
+      .from('student_contracts')
+      .select('id, student_id, target_belajar, tugas_belajar, batas_waktu, kendala, solusi_kendala, status, catatan_guru, created_at')
+      .eq('school_id', profil.school_id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!kontrak || kontrak.length === 0) {
+      tempat.innerHTML = `
+        <tr><td colspan="9">Belum ada kontrak belajar dari siswa.</td></tr>
+      `;
+      return;
+    }
+
+    const idsSiswa = [...new Set(kontrak.map(item => item.student_id))];
+
+    const { data: siswa, error: siswaError } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', idsSiswa);
+
+    if (siswaError) throw siswaError;
+
+    const namaSiswa = {};
+    (siswa || []).forEach(item => {
+      namaSiswa[item.id] = item.full_name;
+    });
+
+    tempat.innerHTML = '';
+
+    kontrak.forEach((item, index) => {
+      const baris = document.createElement('tr');
+
+      const nilai = [
+        index + 1,
+        namaSiswa[item.student_id] || 'Siswa',
+        item.target_belajar,
+        item.tugas_belajar,
+        item.batas_waktu,
+        item.kendala,
+        item.solusi_kendala,
+        item.status,
+        item.catatan_guru || '-'
+      ];
+
+      nilai.forEach(teks => {
+        const sel = document.createElement('td');
+        sel.style.padding = '12px';
+        sel.textContent = teks || '-';
+        baris.appendChild(sel);
+      });
+
+      tempat.appendChild(baris);
+    });
+
+  } catch (error) {
+    console.error('Gagal memuat kontrak:', error);
+    tempat.innerHTML = `
+      <tr><td colspan="9">Gagal memuat kontrak: ${error.message}</td></tr>
+    `;
+  }
+}
+
+window.tampilkanKontrakSiswa = tampilkanKontrakSiswa;  
 function showTab(id) {
   const dashboard = document.getElementById('dashboard-siswa');
 
