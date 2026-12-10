@@ -2895,6 +2895,78 @@ status.textContent = '2. Akun ditemukan, sedang memeriksa profil...';
 
 window.kirimPesanLangsung = kirimPesanLangsung;
 loadReflection();
+async function simpanKontrak() {
+  const target = document.getElementById('target-kontrak').value.trim();
+  const tugas = document.getElementById('tugas-kontrak').value.trim();
+  const batas = document.getElementById('batas-kontrak').value;
+  const kendala = document.getElementById('kendala-kontrak').value.trim();
+  const solusi = document.getElementById('solusi-kontrak').value.trim();
+  const setuju = document.getElementById('setuju-kontrak').checked;
+  const pesan = document.getElementById('pesan-kontrak');
+
+  if (!target || !tugas || !batas || !kendala || !solusi) {
+    pesan.textContent = 'Lengkapi semua bagian kontrak terlebih dahulu.';
+    return;
+  }
+
+  if (!setuju) {
+    pesan.textContent = 'Silakan centang persetujuan kontrak belajar.';
+    return;
+  }
+
+  pesan.textContent = 'Sedang menyimpan kontrak...';
+
+  try {
+    const { data: { user }, error: userError } =
+      await window.supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      pesan.textContent = 'Silakan login kembali.';
+      return;
+    }
+
+    const { data: profil, error: profilError } =
+      await window.supabaseClient
+        .from('profiles')
+        .select('school_id, role, approval_status')
+        .eq('id', user.id)
+        .single();
+
+    if (profilError || !profil || profil.role !== 'student' ||
+        profil.approval_status !== 'approved' || !profil.school_id) {
+      pesan.textContent = 'Profil siswa tidak valid.';
+      return;
+    }
+
+    const { error } = await window.supabaseClient
+      .from('student_contracts')
+      .insert({
+        student_id: user.id,
+        school_id: profil.school_id,
+        target_belajar: target,
+        tugas_belajar: tugas,
+        batas_waktu: batas,
+        kendala: kendala,
+        solusi_kendala: solusi,
+        status: 'menunggu',
+        catatan_guru: ''
+      });
+
+    if (error) {
+      console.error('Gagal menyimpan kontrak:', error);
+      pesan.textContent = 'Kontrak gagal disimpan: ' + error.message;
+      return;
+    }
+
+    pesan.textContent = 'Kontrak belajar berhasil disimpan!';
+
+  } catch (error) {
+    console.error(error);
+    pesan.textContent = 'Terjadi kesalahan: ' + error.message;
+  }
+}
+
+window.simpanKontrak = simpanKontrak;  
 function showTab(id) {
   const dashboard = document.getElementById('dashboard-siswa');
 
