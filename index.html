@@ -2123,6 +2123,9 @@ window.tampilkanRefleksi = tampilkanRefleksi;
       <button onclick="tampilkanHalamanGuru('tindak-lanjut', this)">🎯 Rekomendasi dan Tindak Lanjut</button>
       <button onclick="tampilkanHalamanGuru('refleksi', this)">📝 Refleksi Siswa</button>
       <button onclick="tampilkanHalamanGuru('pesan', this)">💬 Pesan dari Siswa</button>
+      <button onclick="tampilkanHalamanGuru('kontrak', this)">
+  📝 Kontrak Belajar Siswa
+</button>
     </aside>
 
     <div class="admin-content">
@@ -2350,7 +2353,38 @@ window.tampilkanRefleksi = tampilkanRefleksi;
     </div>
   </div>
 </div>
+<div id="guru-page-kontrak" class="admin-page">
+  <h2>📝 Pemeriksaan Kontrak Belajar Siswa</h2>
 
+  <div class="card">
+    <p>Daftar kontrak belajar yang dibuat oleh siswa.</p>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f0efff;">
+            <th style="padding:12px;">No.</th>
+            <th style="padding:12px;">Nama Siswa</th>
+            <th style="padding:12px;">Target Belajar</th>
+            <th style="padding:12px;">Tugas Belajar</th>
+            <th style="padding:12px;">Batas Waktu</th>
+            <th style="padding:12px;">Kendala</th>
+            <th style="padding:12px;">Solusi</th>
+            <th style="padding:12px;">Status</th>
+            <th style="padding:12px;">Catatan Guru</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-kontrak-siswa">
+          <tr>
+            <td colspan="9" style="padding:12px;">
+              Data kontrak belajar akan ditampilkan di sini.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 </section>
   <!-- DASHBOARD ADMIN -->
 <section id="dashboard-admin" style="display:none; padding:20px;">
