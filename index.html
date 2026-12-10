@@ -2084,8 +2084,24 @@ window.tampilkanRefleksi = tampilkanRefleksi;
     </div>
 
     <button onclick="simpanKontrak()">Buat Kontrak Belajar</button>
-
     <p id="pesan-kontrak"></p>
+    <hr style="margin:20px 0;">
+
+<h3>📋 Hasil Pemeriksaan Guru BK</h3>
+
+<div id="hasil-pemeriksaan-kontrak">
+  Belum ada hasil pemeriksaan.
+</div>
+    <hr style="margin:25px 0;">
+
+<h3>📋 Hasil Pemeriksaan Guru BK</h3>
+
+<div id="hasil-pemeriksaan-kontrak"
+  style="background:#f5f2ff; padding:18px; border-radius:12px;">
+
+  <p>Memuat hasil pemeriksaan kontrak...</p>
+
+</div>
   </div>
 </section>
   <!-- REFLEKSI -->
@@ -3004,7 +3020,77 @@ async function simpanKontrak() {
   }
 }
 
-window.simpanKontrak = simpanKontrak; 
+window.simpanKontrak = simpanKontrak;
+async function tampilkanStatusKontrakSaya() {
+  const tempat = document.getElementById('hasil-pemeriksaan-kontrak');
+
+  if (!tempat) return;
+
+  tempat.textContent = 'Memuat hasil pemeriksaan...';
+
+  const supabase = window.supabaseClient;
+
+  try {
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error('Akun siswa tidak ditemukan.');
+    }
+
+    const { data: kontrak, error } = await supabase
+      .from('student_contracts')
+      .select('target_belajar, tugas_belajar, batas_waktu, status, catatan_guru, created_at')
+      .eq('student_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    tempat.innerHTML = '';
+
+    if (!kontrak || kontrak.length === 0) {
+      tempat.textContent = 'Kamu belum memiliki kontrak belajar.';
+      return;
+    }
+
+    kontrak.forEach(item => {
+      const kartu = document.createElement('div');
+      kartu.style.background = '#ffffff';
+      kartu.style.padding = '15px';
+      kartu.style.borderRadius = '12px';
+      kartu.style.marginBottom = '15px';
+      kartu.style.border = '1px solid #e5defc';
+
+      const status = {
+        menunggu: '⏳ Menunggu Pemeriksaan',
+        disetujui: '✅ Disetujui',
+        perlu_perbaikan: '📝 Perlu Perbaikan'
+      };
+
+      const informasi = [
+        ['Target Belajar', item.target_belajar],
+        ['Batas Waktu', item.batas_waktu],
+        ['Status', status[item.status] || item.status],
+        ['Catatan Guru BK', item.catatan_guru || 'Belum ada catatan dari Guru BK.']
+      ];
+
+      informasi.forEach(([judul, isi]) => {
+        const paragraf = document.createElement('p');
+        paragraf.style.margin = '10px 0';
+        paragraf.textContent = judul + ': ' + (isi || '-');
+        kartu.appendChild(paragraf);
+      });
+
+      tempat.appendChild(kartu);
+    });
+
+  } catch (error) {
+    console.error('Gagal memuat hasil pemeriksaan:', error);
+    tempat.textContent = 'Gagal memuat hasil pemeriksaan: ' + error.message;
+  }
+}
+
+window.tampilkanStatusKontrakSaya = tampilkanStatusKontrakSaya;  
 async function tampilkanKontrakSiswa() {
   const tempat = document.getElementById('daftar-kontrak-siswa');
 
@@ -3205,6 +3291,10 @@ function showTab(id) {
   if (id === 'riwayat-kuis') {
     tampilkanRiwayatKuis();
   }
+  if (id === 'kontrak' &&
+    typeof tampilkanStatusKontrakSaya === 'function') {
+  tampilkanStatusKontrakSaya();
+}
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
