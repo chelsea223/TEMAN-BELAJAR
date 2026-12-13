@@ -510,7 +510,94 @@ body:has(#auth-section:not([style*="display: none"])) footer {
   border: 1px solid #ddd;
   border-radius: 9px;
   box-sizing: border-box;
-} 
+}
+/* 🌈 MEMPERINDAH DASHBOARD SISWA */
+#dashboard-siswa {
+  background: linear-gradient(135deg, #fff7fc, #f4f0ff, #f0faff);
+  border-radius: 24px;
+}
+
+/* KARTU SELAMAT DATANG */
+#dashboard-siswa .welcome {
+  background: linear-gradient(120deg, #ffe1ef, #e9e3ff, #dff5ff);
+  border: 2px solid #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 7px 20px rgba(160, 110, 190, 0.12);
+}
+
+/* KARTU-KARTU DASHBOARD */
+#dashboard-siswa .card,
+#dashboard-siswa .tile {
+  border: 2px solid #f1e8ff;
+  border-radius: 20px;
+  box-shadow: 0 5px 16px rgba(120, 90, 160, 0.09);
+  transition: 0.25s ease;
+}
+
+#dashboard-siswa .card:hover,
+#dashboard-siswa .tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 22px rgba(120, 90, 160, 0.15);
+}
+
+/* JUDUL */
+#dashboard-siswa h2 {
+  color: #7654c8;
+}
+
+#dashboard-siswa h3 {
+  color: #d45d9b;
+}
+
+/* TOMBOL */
+#dashboard-siswa button.primary {
+  background: linear-gradient(120deg, #8b65dc, #e987b5);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px #b68bdc44;
+}
+
+#dashboard-siswa button.secondary {
+  background: #fff0f7;
+  color: #bd548b;
+  border: 1px solid #f8c9df;
+}
+
+/* LABEL DAN MATERI */
+#dashboard-siswa .tag {
+  background: #fff0c9;
+  color: #a66b16;
+}
+
+#dashboard-siswa .lesson {
+  background: linear-gradient(120deg, #fff4f8, #f5f0ff);
+  border-left-color: #e987b5;
+  border-radius: 12px;
+}
+
+/* MENU SAMPING SISWA */
+.student-sidebar {
+  background: linear-gradient(160deg, #ffe5f1, #eee6ff, #e2f5ff);
+  border: 2px solid white;
+  box-shadow: 0 6px 20px #9875c522;
+}
+
+.student-sidebar nav button {
+  border: 1px solid #f0e5ff;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+.student-sidebar nav button:hover {
+  background: #ffe0ef;
+  color: #a64c83;
+  transform: translateX(3px);
+}
+
+.student-sidebar nav button.active {
+  background: linear-gradient(120deg, #8b65dc, #e987b5);
+  color: white;
+  box-shadow: 0 4px 12px #9875c544;
+}  
 </style>
 </head>
   <script type="module">
