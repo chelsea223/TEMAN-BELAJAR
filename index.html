@@ -915,6 +915,66 @@ body:has(#auth-section:not([style*="display: none"])) footer {
     width: 100%;
     min-width: 0;
   }
+}/* 🍑 KARTU RINGKASAN DASHBOARD ADMIN */
+#dashboard-admin #ringkasan-admin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+#dashboard-admin #ringkasan-admin .tile {
+  padding: 24px 18px;
+  border-radius: 20px;
+  border: 2px solid #ffffff;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(180, 100, 70, 0.10);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#dashboard-admin #ringkasan-admin .tile:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 22px rgba(180, 100, 70, 0.16);
+}
+
+#dashboard-admin #ringkasan-admin .tile:nth-child(1) {
+  background: linear-gradient(145deg, #fff0e5, #ffdac8);
+}
+
+#dashboard-admin #ringkasan-admin .tile:nth-child(2) {
+  background: linear-gradient(145deg, #fff8d9, #ffebad);
+}
+
+#dashboard-admin #ringkasan-admin .tile:nth-child(3) {
+  background: linear-gradient(145deg, #ffe8e2, #ffcfc2);
+}
+
+#dashboard-admin #ringkasan-admin .tile:nth-child(4) {
+  background: linear-gradient(145deg, #fff5e5, #f8dfc5);
+}
+
+#dashboard-admin #ringkasan-admin .emoji {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+#dashboard-admin #ringkasan-admin .tile h3 {
+  color: #92563f;
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+#dashboard-admin #ringkasan-admin .tile h2 {
+  color: #bd6548;
+  font-size: 32px;
+  font-weight: bold;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 600px) {
+  #dashboard-admin #ringkasan-admin {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
