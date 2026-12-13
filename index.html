@@ -651,7 +651,49 @@ body:has(#auth-section:not([style*="display: none"])) footer {
 #bar-progres {
   background: linear-gradient(90deg, #65c995, #65bde8) !important;
   transition: width 0.5s ease;
-}  
+}
+  /* 🌈 MENU SISWA LEBIH CERIA */
+.student-sidebar {
+  background: linear-gradient(160deg, #ffe1ef, #e9e1ff, #ddf5ff);
+  border: 2px solid #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 8px 22px rgba(150, 100, 180, 0.15);
+  padding: 20px;
+}
+
+.student-sidebar h3 {
+  color: #9b55a8;
+  text-align: center;
+  font-size: 19px;
+  margin-bottom: 22px;
+}
+
+.student-sidebar nav {
+  gap: 12px;
+}
+
+.student-sidebar nav button {
+  background: rgba(255, 255, 255, 0.9);
+  color: #76518f;
+  border: 1px solid #f2d8ed;
+  border-radius: 14px;
+  padding: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.student-sidebar nav button:hover {
+  background: #ffe0ef;
+  color: #a64c83;
+  transform: translateX(4px);
+}
+
+.student-sidebar nav button.active {
+  background: linear-gradient(110deg, #9367df, #e987b5);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 5px 13px rgba(160, 100, 190, 0.25);
+}
 </style>
 </head>
   <script type="module">
