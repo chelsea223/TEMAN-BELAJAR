@@ -763,6 +763,75 @@ body:has(#auth-section:not([style*="display: none"])) footer {
   font-size: 36px;
   margin-bottom: 10px;
 }
+  /* 🌿 TEMA KHUSUS DASHBOARD GURU BK */
+#dashboard-guru {
+  background: #f4f8f2;
+  border-radius: 22px;
+}
+
+/* SIDEBAR GURU BK */
+#dashboard-guru .admin-sidebar {
+  background: linear-gradient(160deg, #e1eee2, #d4e9e5, #f7f3e7);
+  border: 2px solid #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 7px 20px rgba(65, 110, 85, 0.12);
+}
+
+#dashboard-guru .admin-sidebar h3 {
+  color: #39765e;
+}
+
+#dashboard-guru .admin-sidebar button {
+  border-radius: 12px;
+  color: #426b5a;
+  transition: 0.2s ease;
+}
+
+#dashboard-guru .admin-sidebar button:hover,
+#dashboard-guru .admin-sidebar button.active {
+  background: linear-gradient(120deg, #438b70, #70b5a0);
+  color: white;
+  box-shadow: 0 4px 12px rgba(55, 125, 95, 0.2);
+}
+
+/* KONTEN DAN JUDUL */
+#dashboard-guru .admin-content > .admin-page > h2 {
+  color: #39765e;
+}
+
+/* KARTU GURU BK */
+#dashboard-guru .admin-content .card {
+  background: linear-gradient(145deg, #ffffff, #edf6ef);
+  border: 1px solid #d7e9da;
+  border-radius: 18px;
+  box-shadow: 0 5px 16px rgba(65, 110, 85, 0.09);
+}
+
+/* TABEL GURU BK */
+#dashboard-guru table th {
+  background: #dceee2;
+  color: #39765e;
+}
+
+#dashboard-guru table td {
+  color: #496354;
+}
+
+#dashboard-guru table tbody tr:nth-child(even) {
+  background: #f0f7f0;
+}
+
+/* TOMBOL DALAM DASHBOARD */
+#dashboard-guru .admin-content button {
+  border-radius: 10px;
+}
+
+/* TAMPILAN RESPONSIF */
+@media (max-width: 700px) {
+  #dashboard-guru .admin-sidebar {
+    width: 100%;
+  }
+}
 </style>
 </head>
   <script type="module">
