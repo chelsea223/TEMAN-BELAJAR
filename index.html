@@ -597,6 +597,60 @@ body:has(#auth-section:not([style*="display: none"])) footer {
   background: linear-gradient(120deg, #8b65dc, #e987b5);
   color: white;
   box-shadow: 0 4px 12px #9875c544;
+}
+/* 🌟 KARTU MISI, POIN, DAN PROGRES */
+#dashboard-siswa #misi .card {
+  background: linear-gradient(135deg, #ffffff, #fff0f7);
+  border: 2px solid #f7cce2;
+  border-radius: 22px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+/* KARTU POIN */
+#dashboard-siswa #misi .card:nth-of-type(2) {
+  background: linear-gradient(120deg, #fff0bd, #ffe1a8);
+  border-color: #ffdb83;
+}
+
+/* ANGKA POIN */
+#total-poin {
+  color: #d97706;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+/* KARTU PROGRES */
+#dashboard-siswa #misi .card:nth-of-type(3) {
+  background: linear-gradient(120deg, #e4f8ed, #dff4ff);
+  border-color: #b9e8d0;
+}
+
+/* ITEM MISI */
+#dashboard-siswa .mission-item {
+  background: #ffffff;
+  border: 1px solid #f4d5e7;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 12px 0;
+  transition: 0.2s ease;
+}
+
+#dashboard-siswa .mission-item:hover {
+  background: #fff0f7;
+  transform: translateX(4px);
+}
+
+/* CHECKBOX MISI */
+#dashboard-siswa .mission-item input {
+  accent-color: #d66ba5;
+  margin-right: 8px;
+}
+
+/* BAR PROGRES */
+#bar-progres {
+  background: linear-gradient(90deg, #65c995, #65bde8) !important;
+  transition: width 0.5s ease;
 }  
 </style>
 </head>
