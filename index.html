@@ -832,6 +832,90 @@ body:has(#auth-section:not([style*="display: none"])) footer {
     width: 100%;
   }
 }
+  /* 🍑 TEMA KHUSUS DASHBOARD ADMIN */
+#dashboard-admin {
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  margin: 28px auto 45px !important;
+  padding: 20px !important;
+  background: #fff8f3;
+  border-radius: 22px;
+}
+
+/* SIDEBAR ADMIN */
+#dashboard-admin .admin-sidebar {
+  background: linear-gradient(160deg, #fff0e5, #ffe0d2, #fff5df);
+  border: 2px solid #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 7px 20px rgba(190, 105, 75, 0.12);
+}
+
+#dashboard-admin .admin-sidebar h3 {
+  color: #c66b4e;
+  text-align: center;
+}
+
+#dashboard-admin .admin-sidebar button {
+  color: #92563f;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+#dashboard-admin .admin-sidebar button:hover,
+#dashboard-admin .admin-sidebar button.active {
+  background: linear-gradient(120deg, #e98b68, #f4b17d);
+  color: white;
+  box-shadow: 0 4px 12px rgba(210, 120, 80, 0.2);
+}
+
+/* JUDUL DAN KARTU ADMIN */
+#dashboard-admin .admin-content > .admin-page > h2 {
+  color: #bd6548;
+}
+
+#dashboard-admin .admin-content .card {
+  background: linear-gradient(145deg, #ffffff, #fff1e8);
+  border: 1px solid #f5d9c9;
+  border-radius: 18px;
+  box-shadow: 0 5px 16px rgba(190, 105, 75, 0.09);
+}
+
+/* TABEL ADMIN */
+#dashboard-admin table th {
+  background: #ffe2d3;
+  color: #a9573d;
+}
+
+#dashboard-admin table td {
+  color: #705044;
+}
+
+#dashboard-admin table tbody tr:nth-child(even) {
+  background: #fff7f1;
+}
+
+/* TOMBOL ADMIN */
+#dashboard-admin .admin-content button {
+  border-radius: 10px;
+}
+
+/* TAMPILAN RESPONSIF */
+@media (max-width: 650px) {
+  #dashboard-admin {
+    width: 100%;
+    padding: 12px !important;
+  }
+
+  #dashboard-admin .admin-layout {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  #dashboard-admin .admin-sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+}
 </style>
 </head>
   <script type="module">
