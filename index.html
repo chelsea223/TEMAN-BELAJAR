@@ -712,6 +712,11 @@ async function loginUser() {
         namaSiswa.textContent = profile.full_name || 'Siswa';
         dashboard.style.display = 'block';
         document.querySelector('.student-layout').style.display = 'flex';
+        const areaKontenSiswa = document.querySelector('.student-layout main');
+
+if (areaKontenSiswa && dashboard.parentElement !== areaKontenSiswa) {
+  areaKontenSiswa.insertBefore(dashboard, areaKontenSiswa.firstChild);
+}
 
         await muatProgresSiswa();
         await tampilkanBalasanGuruBK();
