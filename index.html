@@ -1021,7 +1021,7 @@ async function muatDaftarSiswa() {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, username, school_id, approval_status')
+    .select('id, full_name, username, school_id, approval_status, is_active')
     .eq('role', 'student')
     .order('full_name');
 
@@ -1056,7 +1056,19 @@ async function muatDaftarSiswa() {
   data.forEach((siswa) => {
     const baris = document.createElement('tr');
 
-    [siswa.full_name || '-', siswa.username || '-', siswa.approval_status || '-']
+    const status = document.createElement('td');
+
+    if (siswa.approval_status === 'pending') {
+      status.textContent = 'Menunggu Persetujuan';
+    } else if (siswa.approval_status === 'rejected') {
+      status.textContent = 'Ditolak';
+    } else if (siswa.is_active === false) {
+      status.textContent = 'Nonaktif';
+    } else {
+      status.textContent = 'Aktif';
+    }
+
+    [siswa.full_name || '-', siswa.username || '-', status.textContent]
       .forEach(nilai => {
         const kolom = document.createElement('td');
         kolom.textContent = nilai;
@@ -1068,14 +1080,28 @@ async function muatDaftarSiswa() {
     const kolomAksi = document.createElement('td');
     kolomAksi.style.padding = '12px';
 
-    if (siswa.approval_status === 'pending') {
-      const setujui = document.createElement('button');
-      setujui.textContent = 'Setujui';
+    function buatTombol(teks, warna, aksi) {
+      const tombol = document.createElement('button');
+      tombol.textContent = teks;
+      tombol.style.background = warna;
+      tombol.style.color = 'white';
+      tombol.style.border = 'none';
+      tombol.style.padding = '8px 12px';
+      tombol.style.borderRadius = '8px';
+      tombol.style.margin = '3px';
+      tombol.style.cursor = 'pointer';
+      tombol.onclick = aksi;
+      kolomAksi.appendChild(tombol);
+    }
 
-      setujui.onclick = async () => {
+    if (siswa.approval_status === 'pending') {
+      buatTombol('Setujui', '#22a06b', async () => {
         const { error } = await supabase
           .from('profiles')
-          .update({ approval_status: 'approved' })
+          .update({
+            approval_status: 'approved',
+            is_active: true
+          })
           .eq('id', siswa.id);
 
         if (error) {
@@ -1086,17 +1112,17 @@ async function muatDaftarSiswa() {
         alert('Akun siswa berhasil disetujui!');
         await muatDaftarSiswa();
         await muatRingkasanAdmin();
-      };
+      });
 
-      const tolak = document.createElement('button');
-      tolak.textContent = 'Tolak';
-
-      tolak.onclick = async () => {
+      buatTombol('Tolak', '#e05252', async () => {
         if (!confirm('Yakin ingin menolak akun siswa ini?')) return;
 
         const { error } = await supabase
           .from('profiles')
-          .update({ approval_status: 'rejected' })
+          .update({
+            approval_status: 'rejected',
+            is_active: false
+          })
           .eq('id', siswa.id);
 
         if (error) {
@@ -1107,12 +1133,49 @@ async function muatDaftarSiswa() {
         alert('Akun siswa berhasil ditolak.');
         await muatDaftarSiswa();
         await muatRingkasanAdmin();
-      };
+      });
 
-      kolomAksi.appendChild(setujui);
-      kolomAksi.appendChild(tolak);
+    } else if (
+      siswa.approval_status === 'rejected' ||
+      siswa.is_active === false
+    ) {
+      buatTombol('Aktifkan', '#22a06b', async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            approval_status: 'approved',
+            is_active: true
+          })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal mengaktifkan akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil diaktifkan!');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      });
+
     } else {
-      kolomAksi.textContent = '-';
+      buatTombol('Nonaktifkan', '#e05252', async () => {
+        if (!confirm('Yakin ingin menonaktifkan akun siswa ini?')) return;
+
+        const { error } = await supabase
+          .from('profiles')
+          .update({ is_active: false })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal menonaktifkan akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil dinonaktifkan.');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      });
     }
 
     baris.appendChild(kolomAksi);
@@ -1128,26 +1191,26 @@ async function muatDaftarSiswa() {
 
   tempat.appendChild(pembungkus);
 }
-async function muatDaftarGuruBK() {
-  const tempat = document.getElementById('daftar-guru-bk');
+async function muatDaftarSiswa() {
+  const tempat = document.getElementById('daftar-admin-siswa');
 
-  tempat.textContent = 'Memuat data Guru BK...';
+  tempat.textContent = 'Memuat data siswa...';
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, username, school_id, approval_status')
-    .eq('role', 'counselor')
+    .select('id, full_name, username, school_id, approval_status, is_active')
+    .eq('role', 'student')
     .order('full_name');
 
   if (error) {
-    tempat.textContent = 'Gagal memuat Guru BK: ' + error.message;
+    tempat.textContent = 'Gagal memuat siswa: ' + error.message;
     return;
   }
 
   tempat.innerHTML = '';
 
   if (!data || data.length === 0) {
-    tempat.textContent = 'Belum ada akun Guru BK terdaftar.';
+    tempat.textContent = 'Belum ada siswa terdaftar.';
     return;
   }
 
@@ -1167,10 +1230,22 @@ async function muatDaftarGuruBK() {
 
   const isi = document.createElement('tbody');
 
-  data.forEach((guru) => {
+  data.forEach((siswa) => {
     const baris = document.createElement('tr');
 
-    [guru.full_name || '-', guru.username || '-', guru.approval_status || '-']
+    const status = document.createElement('td');
+
+    if (siswa.approval_status === 'pending') {
+      status.textContent = 'Menunggu Persetujuan';
+    } else if (siswa.approval_status === 'rejected') {
+      status.textContent = 'Ditolak';
+    } else if (siswa.is_active === false) {
+      status.textContent = 'Nonaktif';
+    } else {
+      status.textContent = 'Aktif';
+    }
+
+    [siswa.full_name || '-', siswa.username || '-', status.textContent]
       .forEach(nilai => {
         const kolom = document.createElement('td');
         kolom.textContent = nilai;
@@ -1182,51 +1257,102 @@ async function muatDaftarGuruBK() {
     const kolomAksi = document.createElement('td');
     kolomAksi.style.padding = '12px';
 
-    if (guru.approval_status === 'pending') {
-      const setujui = document.createElement('button');
-      setujui.textContent = 'Setujui';
+    function buatTombol(teks, warna, aksi) {
+      const tombol = document.createElement('button');
+      tombol.textContent = teks;
+      tombol.style.background = warna;
+      tombol.style.color = 'white';
+      tombol.style.border = 'none';
+      tombol.style.padding = '8px 12px';
+      tombol.style.borderRadius = '8px';
+      tombol.style.margin = '3px';
+      tombol.style.cursor = 'pointer';
+      tombol.onclick = aksi;
+      kolomAksi.appendChild(tombol);
+    }
 
-      setujui.onclick = async () => {
+    if (siswa.approval_status === 'pending') {
+      buatTombol('Setujui', '#22a06b', async () => {
         const { error } = await supabase
           .from('profiles')
-          .update({ approval_status: 'approved' })
-          .eq('id', guru.id);
+          .update({
+            approval_status: 'approved',
+            is_active: true
+          })
+          .eq('id', siswa.id);
 
         if (error) {
           alert('Gagal menyetujui akun: ' + error.message);
           return;
         }
 
-        alert('Akun Guru BK berhasil disetujui!');
-        await muatDaftarGuruBK();
+        alert('Akun siswa berhasil disetujui!');
+        await muatDaftarSiswa();
         await muatRingkasanAdmin();
-      };
+      });
 
-      const tolak = document.createElement('button');
-      tolak.textContent = 'Tolak';
-
-      tolak.onclick = async () => {
-        if (!confirm('Yakin ingin menolak akun Guru BK ini?')) return;
+      buatTombol('Tolak', '#e05252', async () => {
+        if (!confirm('Yakin ingin menolak akun siswa ini?')) return;
 
         const { error } = await supabase
           .from('profiles')
-          .update({ approval_status: 'rejected' })
-          .eq('id', guru.id);
+          .update({
+            approval_status: 'rejected',
+            is_active: false
+          })
+          .eq('id', siswa.id);
 
         if (error) {
           alert('Gagal menolak akun: ' + error.message);
           return;
         }
 
-        alert('Akun Guru BK berhasil ditolak.');
-        await muatDaftarGuruBK();
+        alert('Akun siswa berhasil ditolak.');
+        await muatDaftarSiswa();
         await muatRingkasanAdmin();
-      };
+      });
 
-      kolomAksi.appendChild(setujui);
-      kolomAksi.appendChild(tolak);
+    } else if (
+      siswa.approval_status === 'rejected' ||
+      siswa.is_active === false
+    ) {
+      buatTombol('Aktifkan', '#22a06b', async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            approval_status: 'approved',
+            is_active: true
+          })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal mengaktifkan akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil diaktifkan!');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      });
+
     } else {
-      kolomAksi.textContent = '-';
+      buatTombol('Nonaktifkan', '#e05252', async () => {
+        if (!confirm('Yakin ingin menonaktifkan akun siswa ini?')) return;
+
+        const { error } = await supabase
+          .from('profiles')
+          .update({ is_active: false })
+          .eq('id', siswa.id);
+
+        if (error) {
+          alert('Gagal menonaktifkan akun: ' + error.message);
+          return;
+        }
+
+        alert('Akun siswa berhasil dinonaktifkan.');
+        await muatDaftarSiswa();
+        await muatRingkasanAdmin();
+      });
     }
 
     baris.appendChild(kolomAksi);
