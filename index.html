@@ -475,6 +475,42 @@ body:has(#auth-section:not([style*="display: none"])) footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+ /* TAMPILAN TABEL MANAJEMEN SEKOLAH */
+#tabel-sekolah {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: white;
+  font-size: 14px;
+}
+
+#tabel-sekolah th {
+  background: #263d60;
+  color: white;
+  padding: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#tabel-sekolah td {
+  padding: 12px;
+  border-bottom: 1px solid #eeeeee;
+  color: #333;
+  vertical-align: middle;
+}
+
+#tabel-sekolah tr:hover {
+  background: #f7f4ff;
+}
+
+#cari-sekolah {
+  width: 100%;
+  max-width: 350px;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  box-sizing: border-box;
+} 
 </style>
 </head>
   <script type="module">
@@ -818,7 +854,9 @@ async function muatRingkasanAdmin() {
 async function muatDaftarSekolah() {
   const tempat = document.getElementById('daftar-sekolah');
 
-  tempat.textContent = 'Memuat data sekolah...';
+  if (!tempat) return;
+
+  tempat.innerHTML = '<tr><td colspan="5">Memuat data sekolah...</td></tr>';
 
   const { data, error } = await supabase
     .from('schools')
@@ -826,33 +864,39 @@ async function muatDaftarSekolah() {
     .order('name');
 
   if (error) {
-    tempat.textContent = 'Gagal memuat sekolah: ' + error.message;
+    tempat.innerHTML = `<tr><td colspan="5">Gagal memuat sekolah: ${error.message}</td></tr>`;
     return;
   }
 
   tempat.innerHTML = '';
 
   if (!data || data.length === 0) {
-    tempat.textContent = 'Belum ada sekolah terdaftar.';
+    tempat.innerHTML = '<tr><td colspan="5">Belum ada sekolah terdaftar.</td></tr>';
     return;
   }
 
-  data.forEach((sekolah) => {
-    const item = document.createElement('div');
-    item.className = 'card';
+  data.forEach((sekolah, index) => {
+    const baris = document.createElement('tr');
 
-    const nama = document.createElement('h4');
+    const nomor = document.createElement('td');
+    nomor.textContent = index + 1;
+
+    const nama = document.createElement('td');
     nama.textContent = sekolah.name;
 
-    const kode = document.createElement('p');
-    kode.textContent = 'Kode Sekolah: ' + sekolah.school_code;
+    const kode = document.createElement('td');
+    kode.textContent = sekolah.school_code;
 
-    const status = document.createElement('p');
-    status.textContent = sekolah.is_active ? 'Status: Aktif' : 'Status: Nonaktif';
+    const status = document.createElement('td');
+    status.textContent = sekolah.is_active ? 'Aktif' : 'Nonaktif';
+    status.style.color = sekolah.is_active ? 'green' : 'red';
+    status.style.fontWeight = 'bold';
+
+    const aksi = document.createElement('td');
+    aksi.style.minWidth = '280px';
 
     const tombolEdit = document.createElement('button');
-    tombolEdit.textContent = 'Edit Sekolah';
-
+    tombolEdit.textContent = 'Edit';
     tombolEdit.onclick = async () => {
       const namaBaru = prompt('Masukkan nama sekolah:', sekolah.name);
 
@@ -863,13 +907,13 @@ async function muatDaftarSekolah() {
         return;
       }
 
-      const { error: errorEdit } = await supabase
+      const { error } = await supabase
         .from('schools')
         .update({ name: namaBaru.trim() })
         .eq('id', sekolah.id);
 
-      if (errorEdit) {
-        alert('Gagal mengedit sekolah: ' + errorEdit.message);
+      if (error) {
+        alert('Gagal mengedit sekolah: ' + error.message);
         return;
       }
 
@@ -879,27 +923,23 @@ async function muatDaftarSekolah() {
 
     const tombolStatus = document.createElement('button');
     tombolStatus.textContent = sekolah.is_active
-      ? 'Nonaktifkan Sekolah'
-      : 'Aktifkan Sekolah';
+      ? 'Nonaktifkan'
+      : 'Aktifkan';
 
     tombolStatus.onclick = async () => {
       const statusBaru = !sekolah.is_active;
 
-      const konfirmasi = confirm(
-        statusBaru
-          ? 'Aktifkan kembali sekolah ini?'
-          : 'Nonaktifkan sekolah ini?'
-      );
+      if (!confirm(statusBaru
+        ? 'Aktifkan kembali sekolah ini?'
+        : 'Nonaktifkan sekolah ini?')) return;
 
-      if (!konfirmasi) return;
-
-      const { error: errorStatus } = await supabase
+      const { error } = await supabase
         .from('schools')
         .update({ is_active: statusBaru })
         .eq('id', sekolah.id);
 
-      if (errorStatus) {
-        alert('Gagal mengubah status sekolah: ' + errorStatus.message);
+      if (error) {
+        alert('Gagal mengubah status sekolah: ' + error.message);
         return;
       }
 
@@ -908,42 +948,55 @@ async function muatDaftarSekolah() {
     };
 
     const tombolKode = document.createElement('button');
-    tombolKode.textContent = 'Buat Kode Undangan Guru BK';
+    tombolKode.textContent = 'Buat Kode Undangan';
 
     const hasilKode = document.createElement('p');
 
     tombolKode.onclick = async () => {
       tombolKode.disabled = true;
-      tombolKode.textContent = 'Sedang membuat kode...';
+      tombolKode.textContent = 'Sedang membuat...';
 
-      const { data: kodeBaru, error: errorKode } =
-        await supabase.rpc('buat_kode_undangan_guru', {
-          p_school_id: sekolah.id
-        });
+      const { data: kodeBaru, error } = await supabase.rpc(
+        'buat_kode_undangan_guru',
+        { p_school_id: sekolah.id }
+      );
 
-      if (errorKode) {
-        alert('Gagal membuat kode: ' + errorKode.message);
+      if (error) {
+        alert('Gagal membuat kode: ' + error.message);
         tombolKode.disabled = false;
-        tombolKode.textContent = 'Buat Kode Undangan Guru BK';
+        tombolKode.textContent = 'Buat Kode Undangan';
         return;
       }
 
       hasilKode.textContent = 'Kode Undangan: ' + kodeBaru;
-      tombolKode.textContent = 'Buat Kode Undangan Lagi';
+      tombolKode.textContent = 'Buat Kode Lagi';
       tombolKode.disabled = false;
 
       alert('Kode undangan berhasil dibuat: ' + kodeBaru);
     };
 
-    item.appendChild(nama);
-    item.appendChild(kode);
-    item.appendChild(status);
-    item.appendChild(tombolEdit);
-    item.appendChild(tombolStatus);
-    item.appendChild(tombolKode);
-    item.appendChild(hasilKode);
+    [tombolEdit, tombolStatus, tombolKode].forEach(tombol => {
+      tombol.style.margin = '3px';
+      tombol.style.padding = '7px 10px';
+      tombol.style.borderRadius = '7px';
+      tombol.style.cursor = 'pointer';
+    });
 
-    tempat.appendChild(item);
+    aksi.append(tombolEdit, tombolStatus, tombolKode, hasilKode);
+    baris.append(nomor, nama, kode, status, aksi);
+    tempat.appendChild(baris);
+  });
+}
+
+function cariTabelSekolah() {
+  const kataKunci = document
+    .getElementById('cari-sekolah')
+    .value.toLowerCase();
+
+  document.querySelectorAll('#daftar-sekolah tr').forEach(baris => {
+    baris.style.display = baris.textContent
+      .toLowerCase()
+      .includes(kataKunci) ? '' : 'none';
   });
 }
 window.cariAkunAdmin = function(inputId, daftarId) {
@@ -2542,14 +2595,36 @@ window.tampilkanRefleksi = tampilkanRefleksi;
         </div>
       </div>
 
-      <div id="admin-page-sekolah" class="admin-page">
-        <h2>🏫 Manajemen Sekolah</h2>
-        <div class="card">
-          <p>Kelola data sekolah yang terdaftar.</p>
-          <div id="daftar-sekolah">Memuat data sekolah...</div>
-        </div>
-      </div>
+     <div id="admin-page-sekolah" class="admin-page">
+  <div class="card">
+    <h2>🏫 Manajemen Sekolah</h2>
+    <p>Kelola data sekolah, kode sekolah, dan status keaktifan sekolah.</p>
 
+    <input
+      type="text"
+      id="cari-sekolah"
+      placeholder="Cari nama atau kode sekolah..."
+      oninput="cariTabelSekolah()"
+    >
+
+    <div style="overflow-x:auto; margin-top:20px;">
+      <table id="tabel-sekolah">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nama Sekolah</th>
+            <th>Kode Sekolah</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-sekolah">
+          <tr><td colspan="5">Memuat data sekolah...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
       <div id="admin-page-siswa" class="admin-page">
         <h2>🎓 Manajemen Siswa</h2>
         <div class="card">
