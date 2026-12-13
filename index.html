@@ -396,7 +396,85 @@ body:has(#auth-section:not([style*="display: none"])) footer {
   #dashboard-guru .admin-content {
     width: 100%;
   }
-}  
+}
+  /* TATA LETAK DASHBOARD SISWA */
+.student-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* SIDEBAR KIRI */
+.student-sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: linear-gradient(180deg, #eee8ff, #fff0f6);
+  padding: 18px;
+  border-radius: 18px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 20px;
+}
+
+.student-sidebar h3 {
+  color: #6545b5;
+  margin-bottom: 18px;
+}
+
+.student-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.student-sidebar nav button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #514579;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.student-sidebar nav button.active {
+  background: #7654c8;
+  color: #ffffff;
+}
+
+/* AREA KONTEN KANAN */
+.student-layout main {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* TAMPILAN HP */
+@media (max-width: 700px) {
+  .student-layout {
+    flex-direction: column;
+  }
+
+  .student-sidebar {
+    width: 100%;
+    min-width: 0;
+    position: static;
+  }
+
+  .student-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 </style>
 </head>
   <script type="module">
@@ -2499,17 +2577,25 @@ window.tampilkanRefleksi = tampilkanRefleksi;
 
 </section>
 <!-- AKHIR DASHBOARD ADMIN -->
-<nav>
-  <button class="active" data-tab="beranda">🏠 Beranda</button>
-  <button data-tab="misi">🎯 Misi Belajar</button>
-  <button data-tab="kontrak">📝 Kontrak Belajar</button>
-  <button data-tab="materi">📖 Materi</button>
-  <button data-tab="kuis">📝 Kuis</button>
-  <button data-tab="riwayat-kuis">📊 Riwayat Kuis</button>
-  <button data-tab="refleksi">💭 Refleksi</button>
-  <button data-tab="gurubk">💬 Hubungi Guru BK</button>
-</nav>
-<main>
+<div class="student-layout">
+
+  <aside class="student-sidebar">
+    <h3>🌈 MENU SISWA</h3>
+
+    <nav>
+      <button class="active" data-tab="beranda">🏠 Beranda</button>
+      <button data-tab="misi">🎯 Misi Belajar</button>
+      <button data-tab="kontrak">📝 Kontrak Belajar</button>
+      <button data-tab="materi">📖 Materi</button>
+      <button data-tab="kuis">📝 Kuis</button>
+      <button data-tab="riwayat-kuis">📊 Riwayat Kuis</button>
+      <button data-tab="refleksi">💭 Refleksi</button>
+      <button data-tab="gurubk">💬 Hubungi Guru BK</button>
+    </nav>
+  </aside>
+
+  <main>
+</div>  
 <section id="beranda" class="panel active">
   <div class="welcome">
     <h2>Halo, Pejuang Belajar! 👋</h2>
