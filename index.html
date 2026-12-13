@@ -399,7 +399,7 @@ body:has(#auth-section:not([style*="display: none"])) footer {
 }
   /* TATA LETAK DASHBOARD SISWA */
 .student-layout {
-  display: flex;
+  display: none;
   align-items: flex-start;
   gap: 20px;
   width: 100%;
@@ -711,6 +711,7 @@ async function loginUser() {
       if (dashboard && namaSiswa) {
         namaSiswa.textContent = profile.full_name || 'Siswa';
         dashboard.style.display = 'block';
+        document.querySelector('.student-layout').style.display = 'flex';
 
         await muatProgresSiswa();
         await tampilkanBalasanGuruBK();
